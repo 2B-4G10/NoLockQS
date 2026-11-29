@@ -2,8 +2,9 @@ name: Update check
 
 # Weekly check for updates: the Gradle wrapper, the Android Gradle Plugin, Kotlin, the Android SDK
 # level, the app's libraries and libxposed. Each update is kept only if the build passes; those are
-# pushed to main and Android CI is started on them, and anything that needs a person is reported
-# as an issue. Like the build, it only uses tools preinstalled on GitHub's Ubuntu runners, on a
+# pushed to main with the MAINTENANCE_TOKEN secret, so Android CI and the other checks run on them
+# as on any push, and anything that needs a person is reported as an issue. Android CI only
+# releases a version that module.prop bumped, so an update never publishes a release by itself. Like the build, it only uses tools preinstalled on GitHub's Ubuntu runners, on a
 # fixed Ubuntu release so that a new runner image can't change the build unannounced.
 
 on:
@@ -14,7 +15,7 @@ on:
 permissions:
   contents: write
   issues: write
-  # To start Android CI on what it pushes.
+  # To keep the weekly workflows switched on (last step).
   actions: write
 
 concurrency:
@@ -30,9 +31,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      # Updates are authored by the repository owner and committed by github-actions[bot].
-      GIT_COMMITTER_NAME: github-actions[bot]
-      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
     steps:
       - name: Checkout main
@@ -52,7 +50,15 @@ jobs:
         run: .github/scripts/setup-toolchain.sh
 
       - name: Check Gradle, the Android Gradle Plugin, the Android SDK and libxposed
+        id: check
         run: .github/scripts/check-updates.sh
+
+      # A step of its own, so that the token is never in the environment Gradle runs in.
+      - name: Push the updates to main
+        if: steps.check.outputs.updated == 'true'
+        env:
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: .github/scripts/push-updates.sh
 
       # GitHub switches off a public repository's scheduled workflows after 60 days without
       # activity. Enabling a workflow that is already on starts those 60 days again, so the weekly
