@@ -129,9 +129,13 @@ jobs:
       # The release is named exactly like its tag, and the APK carries the same name. Its notes are
       # the version's section in CHANGELOG.md (or, without one, made from its commits), laid out by
       # .github/scripts/release-notes.sh, which the Xposed Modules Repository's release uses too.
+      # With MAINTENANCE_TOKEN set, the release is published in the owner's name. Only this step
+      # gets it: the build steps above run third-party Gradle code. A release made with it also
+      # starts xposed-modules-repo.yml, which finds the version already there and stops.
       - name: Publish the release
         if: steps.version.outputs.release == 'true'
         env:
+          GH_TOKEN: ${{ secrets.MAINTENANCE_TOKEN || github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
@@ -142,7 +146,7 @@ jobs:
           cat "$RUNNER_TEMP/release-notes.md"
           # Replace any draft an earlier run left for this version.
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --jq ".[] | select(.draft and .tag_name == \"$TAG\" and .author.login == \"github-actions[bot]\") | .id" \
+            --jq ".[] | select(.draft and .tag_name == \"$TAG\" and (.author.login == \"github-actions[bot]\" or .author.login == \"$GITHUB_REPOSITORY_OWNER\")) | .id" \
             | while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
           gh release create "$TAG" "$APK" --title "$TAG" --target "$GITHUB_SHA" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
