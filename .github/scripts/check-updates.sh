@@ -8,12 +8,13 @@
 #  - libxposed (api and service, kept on one version), with targetApiVersion in module.prop when
 #    its API level changes.
 # Each update is applied on top of the previous ones and kept only if the debug and release builds
-# still pass; the ones that build are pushed to main together, and Android CI is started on it. An
+# still pass; the ones that build are committed together, for .github/scripts/push-updates.sh to
+# push to main, which starts Android CI and the other checks on it. An
 # update that can't be applied is left out and reported as a GitHub issue, and so is a new Android
 # or libxposed API level, whose hooks can only be tested on a device.
 #
-# Expects: a checkout of main with push access, SDKMANAGER (from setup-toolchain.sh), gh with
-# GH_TOKEN and GH_REPO (allowed to start workflows), and RUNNER_TEMP.
+# Expects: a checkout of main, SDKMANAGER (from setup-toolchain.sh), gh with GH_TOKEN and GH_REPO
+# (allowed to open issues), RUNNER_TEMP and GITHUB_OUTPUT.
 set -euo pipefail
 
 BUILD_FILE=app/build.gradle.kts
@@ -212,12 +213,9 @@ if [ ${#updated[@]} -gt 0 ]; then
   git commit -q -m "$title" -m "Automated weekly update check; the debug and release builds pass.
 
 $(printf -- '- %s\n' "${summary[@]}")"
-  git pull -q --rebase origin main
-  git push -q origin HEAD:main
-  echo "Pushed: $title"
-  # A push made with the workflow's token starts no workflow, so Android CI is started by hand: it
-  # builds what is now on main and brings the Xposed Modules Repository up to date.
-  gh workflow run android.yml --ref main || echo "::warning::Could not start Android CI on main."
+  # The next step pushes it, with a token that this step (and so Gradle) never sees.
+  echo "Committed: $title"
+  echo "updated=true" >> "$GITHUB_OUTPUT"
 fi
 
 if [ ${#device_tests[@]} -gt 0 ]; then
@@ -225,7 +223,7 @@ if [ ${#device_tests[@]} -gt 0 ]; then
   extra=""
   case " ${device_tests[*]}" in *" Android API"*) extra+=$'\n- [ ] Update "tested on Android …" in the README';; esac
   case " ${device_tests[*]}" in *" libxposed API"*) extra+=$'\n- [ ] Check the libxposed changelog for changes to the hooks the module uses';; esac
-  open_issue "Test NoLockQS on $levels" "main now builds with $levels ($(git rev-parse --short HEAD)), but the hooks can only be checked on a phone:
+  open_issue "Test NoLockQS on $levels" "The weekly update check builds NoLockQS with $levels and puts it on main, but the hooks can only be checked on a phone:
 
 - [ ] Quick Settings can't be pulled down on the lock screen, in portrait and landscape
 - [ ] The power menu doesn't open on the lock screen
