@@ -4,11 +4,25 @@ name: Android CI
 # using the tools preinstalled on GitHub's Ubuntu runners: git, the JDKs, the Android SDK and gh.
 # The runners are a fixed Ubuntu release, so that a new image can't change the build unannounced.
 
+# Documentation-only changes don't build: nothing in them reaches the APK. The README's release
+# badge is still checked for them by readme-badge.yml. A version bump always builds and releases.
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'LICENSES/**'
+      - '.github/assets/**'
+      - '.github/FUNDING.yml'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'LICENSES/**'
+      - '.github/assets/**'
+      - '.github/FUNDING.yml'
   workflow_dispatch:
 
 permissions:

@@ -6,10 +6,21 @@ name: Xposed Modules Repository
 # publishes; this workflow covers what that doesn't see:
 #  - a release published here by hand: the APK attached to it is published there too,
 #  - a weekly check, which catches up after a failed run and warns before the token expires,
-#  - a run from the Actions tab, for one release or else the latest.
+#  - a run from the Actions tab, for one release or else the latest,
+#  - a push to main that only changes documentation (README, its images, licences), which Android CI
+#    skips: the README and the files it links still reach the module repository.
 # Like the other workflows, it only uses shell steps and the tools preinstalled on the runner.
 
 on:
+  # The same list Android CI ignores. A push that also changes anything else is left to Android CI.
+  push:
+    branches: [ main ]
+    paths:
+      - '**.md'
+      - 'LICENSE'
+      - 'LICENSES/**'
+      - '.github/assets/**'
+      - '.github/FUNDING.yml'
   release:
     types: [ published ]
   schedule:
@@ -39,8 +50,24 @@ jobs:
       SOURCE_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
 
     steps:
+      - name: Documentation-only push?
+        id: scope
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null) || files="unknown"
+          other=$(while IFS= read -r f; do
+                    case "$f" in *.md|LICENSE|LICENSES/*|.github/assets/*|.github/FUNDING.yml) ;; *) echo "$f" ;; esac
+                  done <<< "$files")
+          if [ -n "$other" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "This push also changes code; Android CI updates the module repository after its build."
+          fi
+
       # The files there always come from the default branch, whichever release is published.
       - name: Checkout
+        if: steps.scope.outputs.skip != 'true'
         run: |
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
@@ -49,10 +76,12 @@ jobs:
           git checkout -q --detach FETCH_HEAD
 
       - name: Set up JDK and Android SDK
+        if: steps.scope.outputs.skip != 'true'
         run: .github/scripts/setup-toolchain.sh
 
       # The token is the one Android CI uses; see .github/workflows/android.yml.
       - name: Publish to the Xposed Modules Repository
+        if: steps.scope.outputs.skip != 'true'
         env:
           MODULE_REPO: Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS
           XPOSED_TOKEN: ${{ secrets.XPOSED_MODULES_REPO_TOKEN }}

@@ -1,0 +1,42 @@
+name: README badge
+
+# Android CI skips documentation-only changes, so this checks what it would have checked for them:
+# that README.md's release badge shows the version in module.prop. A pull request fails on a
+# mismatch; on main it only warns, like Android CI. Plain shell, no checkout: two files via the API.
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'README.md' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'README.md' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme-badge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  badge:
+    name: README release badge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Compare the badge with the version
+        run: |
+          set -euo pipefail
+          file() { gh api "repos/$GITHUB_REPOSITORY/contents/$1?ref=$SHA" -H 'Accept: application/vnd.github.raw'; }
+          version=$(file app/src/main/resources/META-INF/xposed/module.prop | sed -n 's/^version=//p' | tr -d '[:space:]')
+          badge="https://img.shields.io/badge/release-v${version//-/--}-"
+          if ! file README.md | grep -qF "$badge"; then
+            level=error
+            if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then level=warning; fi
+            echo "::$level file=README.md::The release badge does not show v$version. Set it to ${badge}DD0E1C"
+            if [ "$level" = error ]; then exit 1; fi
+          fi
+          echo "README badge matches v$version."
