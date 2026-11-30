@@ -1,0 +1,50 @@
+name: Downloads badge
+
+# Keeps the README's downloads badge current: every six hours it adds up the downloads of all
+# release APKs, here and in the Xposed Modules Repository, and when the rounded number changes
+# (about every hundred downloads) it commits the new badge to main in the owner's name. The push
+# uses the MAINTENANCE_TOKEN secret like the update check, so the usual checks run on it and
+# xposed-modules-repo.yml copies the README there. A README-only change never builds or releases.
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downloads-badge
+  cancel-in-progress: false
+
+jobs:
+  badge:
+    name: Update the downloads badge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout main
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git config --local http.extraheader "AUTHORIZATION: basic $auth"
+          git fetch -q --depth=1 origin main
+          git checkout -q -B main FETCH_HEAD
+          owner_name=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq '.name // empty' || true)
+          git config --local user.name "${owner_name:-$GITHUB_REPOSITORY_OWNER}"
+          git config --local user.email "$GITHUB_REPOSITORY_OWNER_ID+$GITHUB_REPOSITORY_OWNER@users.noreply.github.com"
+
+      - name: Count the downloads
+        id: count
+        run: .github/scripts/update-downloads-badge.sh
+
+      - name: Push the badge to main
+        if: steps.count.outputs.updated == 'true'
+        env:
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: .github/scripts/push-updates.sh

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Pushes the commit that check-updates.sh made to main, with the MAINTENANCE_TOKEN secret: a
-# fine-grained personal access token of the repository owner with Contents and Workflows set to
-# read and write. A push made with it, unlike one made with the workflow's own token, starts the
-# workflows that run on main: Android CI (which builds it and brings the Xposed Modules Repository
-# up to date, but releases only a version that module.prop bumped) and the AI-traces check. The
-# Workflows permission lets an update change files in .github/workflows too.
+# Pushes the commit that check-updates.sh or update-downloads-badge.sh made to main, with the
+# MAINTENANCE_TOKEN secret: a fine-grained personal access token of the repository owner with
+# Contents and Workflows set to read and write. A push made with it, unlike one made with the
+# workflow's own token, starts the workflows that run on main: Android CI (which builds it and
+# brings the Xposed Modules Repository up to date, but releases only a version that module.prop
+# bumped) and the AI-traces check. The Workflows permission lets an update change files in
+# .github/workflows too.
 # It runs in a step of its own, after the builds, so that Gradle and its plugins never see the token.
 #
 # Expects: the commit on top of main (made by the repository owner), MAINTENANCE_TOKEN and gh.
