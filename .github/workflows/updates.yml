@@ -61,13 +61,13 @@ jobs:
         run: .github/scripts/push-updates.sh
 
       # GitHub switches off a public repository's scheduled workflows after 60 days without
-      # activity. Enabling a workflow that is already on starts those 60 days again, so the weekly
-      # checks here and in xposed-modules-repo.yml never lapse during a quiet stretch. A workflow
-      # switched off by hand is left off.
+      # activity. Enabling a workflow that is already on starts those 60 days again, so the
+      # scheduled checks here, in xposed-modules-repo.yml and in downloads-badge.yml never lapse
+      # during a quiet stretch. A workflow switched off by hand is left off.
       - name: Keep the weekly workflows switched on
         if: ${{ !cancelled() }}
         run: |
-          for workflow in updates.yml xposed-modules-repo.yml; do
+          for workflow in updates.yml xposed-modules-repo.yml downloads-badge.yml; do
             state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow" --jq .state || echo unknown)
             if [ "$state" = disabled_manually ]; then
               echo "::notice::$workflow was switched off by hand; leaving it off."
