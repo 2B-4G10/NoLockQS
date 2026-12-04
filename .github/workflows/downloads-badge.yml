@@ -3,8 +3,9 @@ name: Downloads badge
 # Keeps the README's downloads badge current: every six hours it adds up the downloads of all
 # release APKs, here and in the Xposed Modules Repository, and when the rounded number changes
 # (about every hundred downloads) it commits the new badge to main in the owner's name. The push
-# uses the MAINTENANCE_TOKEN secret like the update check, so the usual checks run on it and
-# xposed-modules-repo.yml copies the README there. A README-only change never builds or releases.
+# uses the workflow's own token, so it needs no personal access token. GitHub doesn't start other
+# workflows for a push made with that token, so the job then runs xposed-modules-repo.yml itself to
+# copy the README there. A README-only change never builds or releases.
 
 on:
   schedule:
@@ -12,7 +13,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # push the badge commit to main
+  actions: write # start xposed-modules-repo.yml after it
 
 concurrency:
   group: downloads-badge
@@ -45,6 +47,26 @@ jobs:
 
       - name: Push the badge to main
         if: steps.count.outputs.updated == 'true'
-        env:
-          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
-        run: .github/scripts/push-updates.sh
+        run: |
+          set -euo pipefail
+          # If main moved since the checkout, set the badge again on its newest state, up to three
+          # times. (The checkout is shallow, so a rebase can't replay the commit.)
+          for attempt in 1 2 3; do
+            if git push -q origin HEAD:main; then
+              echo "Pushed: $(git log -1 --format=%s) ($(git rev-parse --short HEAD))"
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Could not push the badge to main."
+              exit 1
+            fi
+            echo "main moved; trying again."
+            git fetch -q --depth=1 origin main
+            git reset -q --hard FETCH_HEAD
+            GITHUB_OUTPUT=/dev/null .github/scripts/update-downloads-badge.sh
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+              break # main already shows this count
+            fi
+          done
+          # A push made with the workflow's token starts no workflows; copy the README across now.
+          gh workflow run xposed-modules-repo.yml --ref main
