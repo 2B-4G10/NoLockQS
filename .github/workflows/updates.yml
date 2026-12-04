@@ -2,9 +2,9 @@ name: Update check
 
 # Weekly check for updates: the Gradle wrapper, the Android Gradle Plugin, Kotlin, the Android SDK
 # level, the app's libraries and libxposed. Each update is kept only if the build passes; those are
-# pushed to main with the MAINTENANCE_TOKEN secret, so Android CI and the other checks run on them
-# as on any push, and anything that needs a person is reported as an issue. Android CI only
-# releases a version that module.prop bumped, so an update never publishes a release by itself. Like the build, it only uses tools preinstalled on GitHub's Ubuntu runners, on a
+# pushed to main with the workflow's own token, push-updates.sh starts Android CI and the other
+# checks on them as a push would, and anything that needs a person is reported as an issue. Android
+# CI only releases a version that module.prop bumped, so an update never publishes a release by itself. Like the build, it only uses tools preinstalled on GitHub's Ubuntu runners, on a
 # fixed Ubuntu release so that a new runner image can't change the build unannounced.
 
 on:
@@ -53,11 +53,8 @@ jobs:
         id: check
         run: .github/scripts/check-updates.sh
 
-      # A step of its own, so that the token is never in the environment Gradle runs in.
       - name: Push the updates to main
         if: steps.check.outputs.updated == 'true'
-        env:
-          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
         run: .github/scripts/push-updates.sh
 
       # GitHub switches off a public repository's scheduled workflows after 60 days without

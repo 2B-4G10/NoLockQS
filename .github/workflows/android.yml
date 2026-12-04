@@ -143,21 +143,14 @@ jobs:
       # The release is named exactly like its tag, and the APK carries the same name. Its notes are
       # the version's section in CHANGELOG.md (or, without one, made from its commits), laid out by
       # .github/scripts/release-notes.sh, which the Xposed Modules Repository's release uses too.
-      # The release is published in the owner's name with the MAINTENANCE_TOKEN secret (see
-      # .github/scripts/push-updates.sh). Only this step gets it: the build steps above run
-      # third-party Gradle code. A release made with it also starts xposed-modules-repo.yml, which
-      # finds the version already there and stops.
+      # The release is published with the workflow's own token, so github-actions is shown as its
+      # publisher; the tag points at a commit made in the owner's name.
       - name: Publish the release
         if: steps.version.outputs.release == 'true'
         env:
-          GH_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::$TAG was not released: there is no MAINTENANCE_TOKEN secret. Save a fine-grained personal access token of $GITHUB_REPOSITORY_OWNER, with access to $GITHUB_REPOSITORY and Contents and Workflows set to read and write, as the MAINTENANCE_TOKEN secret, then run Android CI on main again."
-            exit 1
-          fi
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
           TAG="$TAG" PREVIOUS_TAG="$previous" TARGET="$GITHUB_SHA" APK="$APK" SIGNED="$SIGNED" \

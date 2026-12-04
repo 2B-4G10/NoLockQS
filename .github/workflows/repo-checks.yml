@@ -18,6 +18,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # push-updates.sh starts it after the weekly update check or the downloads badge pushes to main,
+  # since a push made with the workflow's own token starts no workflow.
+  workflow_dispatch:
 
 permissions:
   contents: read
