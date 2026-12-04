@@ -46,6 +46,13 @@ jobs:
           git config --local user.email "$GITHUB_REPOSITORY_OWNER_ID+$GITHUB_REPOSITORY_OWNER@users.noreply.github.com"
           echo "Updates are authored by $(git config user.name) <$(git config user.email)>"
 
+      # Every week, not only when there is an update to push: a token that expired or lost access to
+      # this repository fails this run straight away, instead of the first push that needs it.
+      - name: Check the MAINTENANCE_TOKEN secret
+        env:
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: .github/scripts/check-maintenance-token.sh
+
       - name: Set up JDK and Android SDK
         run: .github/scripts/setup-toolchain.sh
 

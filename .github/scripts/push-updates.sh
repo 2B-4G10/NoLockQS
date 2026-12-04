@@ -9,18 +9,10 @@
 # It runs in a step of its own, after the builds, so that Gradle and its plugins never see the token.
 #
 # Expects: the commit on top of main (made by the repository owner), MAINTENANCE_TOKEN and gh.
+# check-maintenance-token.sh first makes sure the token can push, and names the problem if not.
 set -euo pipefail
 
-TOKEN_HELP="save a fine-grained personal access token of $GITHUB_REPOSITORY_OWNER, with access to $GITHUB_REPOSITORY and Contents and Workflows set to read and write, as the MAINTENANCE_TOKEN secret"
-
-if [ -z "${MAINTENANCE_TOKEN:-}" ]; then
-  echo "::error::The updates were not pushed to main: there is no MAINTENANCE_TOKEN secret. To fix it, $TOKEN_HELP, then run this workflow again."
-  exit 1
-fi
-if [ "$(GH_TOKEN="$MAINTENANCE_TOKEN" gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push 2>/dev/null)" != true ]; then
-  echo "::error::The updates were not pushed to main: GitHub refused the MAINTENANCE_TOKEN secret, or it can't push to $GITHUB_REPOSITORY. It may have been revoked or lost access to this repository. To fix it, $TOKEN_HELP, then run this workflow again."
-  exit 1
-fi
+.github/scripts/check-maintenance-token.sh
 
 # The empty http.extraheader drops the workflow's token, which the checkout saved in .git/config.
 auth=$(printf 'x-access-token:%s' "$MAINTENANCE_TOKEN" | base64 -w0)
