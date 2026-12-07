@@ -1,16 +1,29 @@
 name: Update check
 
 # Weekly check for updates: the Gradle wrapper, the Android Gradle Plugin, Kotlin, the Android SDK
-# level, the app's libraries and libxposed. Each update is kept only if the build passes; those are
-# pushed to main with the workflow's own token, push-updates.sh starts Android CI and the other
-# checks on them as a push would, and anything that needs a person is reported as an issue. Android
-# CI only releases a version that module.prop bumped, so an update never publishes a release by itself. Like the build, it only uses tools preinstalled on GitHub's Ubuntu runners, on a
-# fixed Ubuntu release so that a new runner image can't change the build unannounced.
+# level, the app's libraries and libxposed. Each update is kept only if the build passes. When any
+# is kept, they are released: the version goes up (2.10 to 2.11), the README badge follows and the
+# version's CHANGELOG.md section lists the updates, which become the release notes. That commit is
+# pushed to main with the workflow's own token, and push-updates.sh starts Android CI, which
+# publishes the signed APK on GitHub and in the Xposed Modules Repository. No update, no release.
+# Anything that needs a person is reported as an issue. A merged pull request still releases only
+# when it bumps the version itself.
+#
+# Run it by hand with "Dry run" ticked to see what it would release, release notes included,
+# without pushing, releasing or opening issues.
+#
+# Like the build, it only uses tools preinstalled on GitHub's Ubuntu runners, on a fixed Ubuntu
+# release so that a new runner image can't change the build unannounced.
 
 on:
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show what would be released, without pushing, releasing or opening issues"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,14 +46,21 @@ jobs:
       GH_REPO: ${{ github.repository }}
 
     steps:
+      # A dry run checks out the branch it was started on, so a change to this check can be tried
+      # before it is merged; a real run always works on main.
       - name: Checkout main
+        env:
+          DRY_RUN: ${{ inputs.dry_run == true }}
         run: |
+          ref=main
+          if [ "$DRY_RUN" = true ]; then ref=$GITHUB_REF_NAME; fi
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           git config --local http.extraheader "AUTHORIZATION: basic $auth"
-          git fetch -q --depth=50 origin main
+          git fetch -q --depth=50 origin "$ref"
           git checkout -q -B main FETCH_HEAD
+          echo "Checked out $ref ($(git rev-parse --short HEAD))"
           owner_name=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq '.name // empty' || true)
           git config --local user.name "${owner_name:-$GITHUB_REPOSITORY_OWNER}"
           git config --local user.email "$GITHUB_REPOSITORY_OWNER_ID+$GITHUB_REPOSITORY_OWNER@users.noreply.github.com"
@@ -51,10 +71,12 @@ jobs:
 
       - name: Check Gradle, the Android Gradle Plugin, the Android SDK and libxposed
         id: check
+        env:
+          DRY_RUN: ${{ inputs.dry_run == true }}
         run: .github/scripts/check-updates.sh
 
       - name: Push the updates to main
-        if: steps.check.outputs.updated == 'true'
+        if: steps.check.outputs.updated == 'true' && inputs.dry_run != true
         run: .github/scripts/push-updates.sh
 
       # GitHub switches off a public repository's scheduled workflows after 60 days without
