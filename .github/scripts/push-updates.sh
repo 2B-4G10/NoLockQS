@@ -4,8 +4,9 @@
 # needed: main has no branch protection, and an update never changes .github/workflows (the
 # workflow's token can't push such a change). A push made with the workflow's token starts no
 # workflow, so this script starts the ones a push to main would:
-# - Android CI when the commit changes anything it builds. It brings the Xposed Modules Repository
-#   up to date and releases only a version that module.prop bumped, so an update never releases.
+# - Android CI when the commit changes anything it builds. It releases a version that module.prop
+#   bumped (an update commit from check-updates.sh always bumps it) and brings the Xposed Modules
+#   Repository up to date.
 # - The Xposed Modules Repository workflow when only documentation changed (README badge).
 # - The AI-traces check every time.
 #

@@ -8,10 +8,17 @@
 #  - libxposed (api and service, kept on one version), with targetApiVersion in module.prop when
 #    its API level changes.
 # Each update is applied on top of the previous ones and kept only if the debug and release builds
-# still pass; the ones that build are committed together, for .github/scripts/push-updates.sh to
-# push to main, which starts Android CI and the other checks on it. An
-# update that can't be applied is left out and reported as a GitHub issue, and so is a new Android
-# or libxposed API level, whose hooks can only be tested on a device.
+# still pass. The ones that build are released: .github/scripts/bump-version.sh bumps the version,
+# sets the README's release badge and writes the version's CHANGELOG.md section, which lists them
+# and becomes the release notes. All of it is committed together, for
+# .github/scripts/push-updates.sh to push to main, where Android CI publishes the release on GitHub
+# and in the Xposed Modules Repository. No update, no release. An update that can't be applied is
+# left out and reported as a GitHub issue, and a new Android or libxposed API level, whose hooks can
+# only be tested on a device, gets an issue with what to check.
+#
+# With DRY_RUN=true nothing is committed and no issue is opened: the run shows what it would
+# release, its release notes included. If nothing needs an update, it shows a release of a made-up
+# one, so the release part is still tried.
 #
 # Expects: a checkout of main, SDKMANAGER (from setup-toolchain.sh), gh with GH_TOKEN and GH_REPO
 # (allowed to open issues), RUNNER_TEMP and GITHUB_OUTPUT.
@@ -22,8 +29,9 @@ WRAPPER=gradle/wrapper/gradle-wrapper.properties
 CATALOG=gradle/libs.versions.toml
 SETTINGS=settings.gradle.kts
 MODULE_PROP=app/src/main/resources/META-INF/xposed/module.prop
+DRY_RUN=${DRY_RUN:-false}
 updated=()       # "<name> <version>" of each update that builds
-summary=()       # the same, with the version it replaces
+changes=()       # the same as "<name>|<old>|<new>", for bump-version.sh
 failed=()        # "<name> <version>" of each update that was left out
 device_tests=()  # new API levels to test on a device
 
@@ -49,9 +57,13 @@ join_and() {
   printf '%s' "$out"
 }
 
-# Opens an issue unless an open one with the same title exists.
+# Opens an issue unless an open one with the same title exists, or, in a dry run, only shows it.
 open_issue() {
   local titles
+  if [ "$DRY_RUN" = true ]; then
+    printf '::group::Dry run: would open the issue "%s"\n%s\n::endgroup::\n' "$1" "$2"
+    return 0
+  fi
   titles=$(gh issue list --state open --limit 200 --json title --jq '.[].title') || titles=""
   if grep -Fxq -- "$1" <<< "$titles"; then
     echo "Issue already open: $1"
@@ -75,7 +87,7 @@ try_update() {
   else
     git add -u
     updated+=("$name $new")
-    summary+=("$name $new (was $old)")
+    changes+=("$name|$old|$new")
     echo "$name: updated to $new"
     return 0
   fi
@@ -208,14 +220,99 @@ elif newer "$xposed_latest" "$xposed_now"; then
   fi
 fi
 
-if [ ${#updated[@]} -gt 0 ]; then
-  title="build: update to $(join_and "${updated[@]}")"
-  git commit -q -m "$title" -m "Automated weekly update check; the debug and release builds pass.
+# 6. Updates that Dependabot put on main since the last release. They are built and on main
+#    already but not released, so they are released with this week's updates, or on their own.
+#    One library updated twice shows once, from its released version to its newest.
+latest_tag=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>/dev/null || true)
+dependabot=()
+if [ -z "$latest_tag" ]; then
+  echo "::warning::Could not read the latest release, so Dependabot's updates since it are not listed."
+elif ! messages=$(gh api "repos/$GH_REPO/compare/$latest_tag...HEAD" --jq '.commits[].commit.message' 2>/dev/null); then
+  echo "::warning::Could not compare $latest_tag with main, so Dependabot's updates since it are not listed."
+else
+  mapfile -t dependabot < <(python3 -c '
+import re, sys
+names = {
+    "com.android.application": "Android Gradle Plugin",
+    "androidx.core:core-ktx": "AndroidX Core",
+    "androidx.appcompat:appcompat": "AndroidX AppCompat",
+    "androidx.constraintlayout:constraintlayout": "AndroidX ConstraintLayout",
+    "com.google.android.material:material": "Material Components",
+    "org.gradle.toolchains.foojay-resolver-convention": "Foojay toolchains plugin",
+}
+def name(artifact):
+    if artifact.startswith("org.jetbrains.kotlin"):
+        return "Kotlin"
+    return names.get(artifact, artifact)
+found = {}
+# Commits come oldest first, so the first old version and the last new one win.
+for message in sys.stdin.read().split("From Dependabot"):
+    for artifact, old, new in re.findall(r"Updates `([^`]+)` from (\S+?)\.? to (\S+?)\.?$", message, re.M):
+        old0 = found.get(name(artifact), (old, new))[0]
+        found[name(artifact)] = (old0, new)
+for n, (old, new) in found.items():
+    print(f"{n}|{old}|{new}")
+' <<< "$messages")
+fi
+for update in "${dependabot[@]}"; do
+  echo "Released next with these updates, from Dependabot: ${update//|/ }"
+done
 
-$(printf -- '- %s\n' "${summary[@]}")"
-  # The next step pushes it, with a token that this step (and so Gradle) never sees.
-  echo "Committed: $title"
-  echo "updated=true" >> "$GITHUB_OUTPUT"
+# The release lists Dependabot's updates and this week's, one line per library.
+if [ ${#dependabot[@]} -gt 0 ]; then
+  merged=$(printf '%s\n' "${dependabot[@]}" "${changes[@]}" | python3 -c '
+import sys
+found = {}
+for line in sys.stdin.read().splitlines():
+    if not line: continue
+    n, old, new = line.split("|")
+    found[n] = (found.get(n, (old, new))[0], new)
+for n, (old, new) in found.items():
+    print(f"{n}|{old}|{new}")
+')
+  mapfile -t changes <<< "$merged"
+fi
+
+# The release: version, README badge and changelog section, then one commit for push-updates.sh.
+notes=()
+if [ ${#device_tests[@]} -gt 0 ]; then
+  notes+=("Built for $(join_and "${device_tests[@]}"), which can only be fully checked on a phone. If Quick Settings or the power menu still opens on your lock screen, please [open an issue](https://github.com/$GH_REPO/issues).")
+fi
+if [ ${#changes[@]} -gt 0 ]; then
+  .github/scripts/bump-version.sh "${changes[@]}" ${notes[@]+-- "${notes[@]}"}
+  release=$(sed -n 's/^version=//p' "$MODULE_PROP" | tr -d '[:space:]')
+  if [ ${#updated[@]} -gt 0 ]; then
+    title="build: update to $(join_and "${updated[@]}"), release v$release"
+  else
+    title="build: release v$release with the dependency updates on main"
+  fi
+  if [ "$DRY_RUN" = true ]; then
+    echo "::group::Dry run: would commit \"$title\""
+    git --no-pager diff --stat
+    git --no-pager diff -- "$MODULE_PROP" README.md CHANGELOG.md
+    echo "::endgroup::"
+  else
+    git add -u
+    git commit -q -m "$title" -m "Automated weekly update check; the debug and release builds pass, so the updates are released as v$release.
+
+$(for update in "${changes[@]}"; do IFS='|' read -r n o v <<< "$update"; echo "- $n $v (was $o)"; done)"
+    # The next step pushes it, with a token that this step (and so Gradle) never sees.
+    echo "Committed: $title"
+    echo "updated=true" >> "$GITHUB_OUTPUT"
+  fi
+elif [ "$DRY_RUN" = true ]; then
+  echo "Dry run: nothing to update, so this shows the release a made-up update would get."
+  .github/scripts/bump-version.sh "Example library|1.0.0|1.0.1"
+  release=$(sed -n 's/^version=//p' "$MODULE_PROP" | tr -d '[:space:]')
+  git --no-pager diff -- "$MODULE_PROP" README.md
+fi
+if [ "$DRY_RUN" = true ] && [ -n "${release:-}" ]; then
+  previous=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>/dev/null || true)
+  echo "::group::Dry run: the release notes of v$release"
+  PREVIOUS_TAG="$previous" TARGET=main APK="NoLockQS-v$release.apk" GITHUB_REPOSITORY="$GH_REPO" \
+    .github/scripts/release-notes.sh "$release" github
+  echo "::endgroup::"
+  git checkout -q -- .
 fi
 
 if [ ${#device_tests[@]} -gt 0 ]; then
@@ -230,7 +327,7 @@ if [ ${#device_tests[@]} -gt 0 ]; then
 - [ ] Both work normally once unlocked
 - [ ] The module screen shows \"Module active\"$extra
 
-Then bump \`version\` and \`versionCode\` in \`$MODULE_PROP\` to release."
+The update was released as v${release:-?} once it built. If a check fails, fix it and bump \`version\` and \`versionCode\` in \`$MODULE_PROP\` to release the fix."
 fi
 
 # An update that was left out is already reported in an issue, and the check tries it again next
