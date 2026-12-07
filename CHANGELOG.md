@@ -5,6 +5,14 @@ A section starts with `## v<version>`, then an optional one-line summary as a qu
 these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### 🧹 Under the hood`.
 A release without a section gets notes made from its commits.
 
+## v2.11 · 2026-12-07
+
+> A maintenance release that keeps NoLockQS on the newest toolchain and libraries.
+
+### 🧹 Under the hood
+
+- **Kotlin** 2.4.21 → 2.5.0
+
 ## v2.10 · 2026-11-28
 
 > A brand-new glass look, light or dark your way, and an icon for every kind of attempt.
