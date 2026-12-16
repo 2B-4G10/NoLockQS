@@ -1,9 +1,14 @@
 package com.example.nolockqs
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.os.UserManager
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 
@@ -32,8 +37,30 @@ class NoLockApplication : Application(), XposedServiceHelper.OnServiceListener {
     override fun onCreate() {
         super.onCreate()
         recordCrashes()
-        AppTheme.apply(this)
+        applyThemeOnceUnlocked()
         XposedServiceHelper.registerListener(this)
+    }
+
+    /**
+     * Hands the saved theme to Android. The alerts receiver starts the app before the first unlock
+     * after a reboot too, when the theme's storage can't be read yet; Android still has the theme
+     * then, as it keeps its own copy, so it is set again only once the phone is unlocked.
+     */
+    private fun applyThemeOnceUnlocked() {
+        if (getSystemService(UserManager::class.java).isUserUnlocked) {
+            AppTheme.apply(this)
+            return
+        }
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    runCatching { unregisterReceiver(this) }
+                    AppTheme.apply(this@NoLockApplication)
+                }
+            },
+            IntentFilter(Intent.ACTION_USER_UNLOCKED),
+            RECEIVER_NOT_EXPORTED,
+        )
     }
 
     /**

@@ -14,9 +14,14 @@ A release without a section gets notes made from its commits.
 - **🐞 Crash reports.** If NoLockQS runs into an error in System UI, System Framework or the app, it keeps the details and a quiet notification tells you. A new **Crash reports** card under **Troubleshooting** shows what happened, and **Report on GitHub** opens an issue with everything filled in: you read it and send it yourself. Nothing leaves your phone before you do, and NoLockQS still has no internet permission.
 - **🧩 One issue per crash.** Reports of the same crash, from anyone, are grouped into one issue on GitHub, which counts them and lists each phone and version. A fixed crash that comes back reopens its issue.
 
+### 🐞 Fixes
+
+- **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved. They are now, and no crash report is left behind.
+
 ### 🔄 Changes
 
 - The **Diagnostics report** lists the crashes caught too.
+- The history's wording says what it lists: blocked power menus, requests to open Quick Settings and failed unlocks. A plain pull-down only shows notifications and isn't listed.
 
 ## v2.12 · 2026-12-15
 
