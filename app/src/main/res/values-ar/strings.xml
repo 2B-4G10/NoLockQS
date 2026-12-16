@@ -111,4 +111,36 @@
     <string name="compatibility_info">يعمل على الهواتف المروّتة بأندرويد 15 أو أحدث: هواتف Pixel، والرومات ذات واجهة النظام القريبة من الأصلية (AOSP).</string>
     <string name="privacy_info">لا تُجمع أي بيانات. كل شيء، بما في ذلك سجل المحاولات، يبقى على جهازك.</string>
     <string name="made_in">صُنع في السعودية 🇸🇦</string>
+    <!-- Crash reports -->
+    <string name="crash_channel_name">الأخطاء</string>
+    <string name="crash_channel_description">عندما يواجه NoLockQS خطأً في شيفرته، لتتمكن من الإبلاغ عنه.</string>
+    <string name="crash_alert_title">واجه NoLockQS خطأً</string>
+    <string name="crash_alert_text">اضغط لترى ما حدث وتبلغ عنه في GitHub حتى يُصلَح.</string>
+    <string name="crash_title">تقارير الأعطال</string>
+    <plurals name="crash_body">
+        <item quantity="zero">لم يلتقط NoLockQS أي خطأ.</item>
+        <item quantity="one">التقط NoLockQS خطأً في شيفرته. أبلغ عنه للمساعدة في إصلاحه: يفتح ذلك بلاغًا في GitHub مُعبّأً بالتفاصيل، تقرؤه وترسله بنفسك. لا يُرسَل شيء قبل أن تفعل، ويُجمَع العطل نفسه من الجميع في بلاغ واحد.</item>
+        <item quantity="two">التقط NoLockQS خطأين مختلفين في شيفرته. أبلغ عنهما للمساعدة في إصلاحهما: يفتح كل منهما بلاغًا في GitHub مُعبّأً بالتفاصيل، تقرؤه وترسله بنفسك. لا يُرسَل شيء قبل أن تفعل، ويُجمَع العطل نفسه من الجميع في بلاغ واحد.</item>
+        <item quantity="few">التقط NoLockQS %1$d أخطاء مختلفة في شيفرته. أبلغ عنها للمساعدة في إصلاحها: يفتح كل منها بلاغًا في GitHub مُعبّأً بالتفاصيل، تقرؤه وترسله بنفسك. لا يُرسَل شيء قبل أن تفعل، ويُجمَع العطل نفسه من الجميع في بلاغ واحد.</item>
+        <item quantity="many">التقط NoLockQS %1$d خطأً مختلفًا في شيفرته. أبلغ عنها للمساعدة في إصلاحها: يفتح كل منها بلاغًا في GitHub مُعبّأً بالتفاصيل، تقرؤه وترسله بنفسك. لا يُرسَل شيء قبل أن تفعل، ويُجمَع العطل نفسه من الجميع في بلاغ واحد.</item>
+        <item quantity="other">التقط NoLockQS %1$d خطأ مختلف في شيفرته. أبلغ عنها للمساعدة في إصلاحها: يفتح كل منها بلاغًا في GitHub مُعبّأً بالتفاصيل، تقرؤه وترسله بنفسك. لا يُرسَل شيء قبل أن تفعل، ويُجمَع العطل نفسه من الجميع في بلاغ واحد.</item>
+    </plurals>
+    <string name="crash_report_button">أبلغ في GitHub</string>
+    <string name="crash_clear_button">مسح</string>
+    <string name="crash_clear_title">مسح تقارير الأعطال؟</string>
+    <string name="crash_pick_title">أي خطأ؟</string>
+    <plurals name="crash_seen">
+        <item quantity="zero">لم يظهر</item>
+        <item quantity="one">ظهر مرة واحدة</item>
+        <item quantity="two">ظهر مرتين</item>
+        <item quantity="few">ظهر %1$d مرات</item>
+        <item quantity="many">ظهر %1$d مرة</item>
+        <item quantity="other">ظهر %1$d مرة</item>
+    </plurals>
+    <string name="crash_dialog_hint">يفتح بلاغًا جديدًا في GitHub مُعبّأً بهذه التفاصيل. اقرأه ثم أرسله هناك (تحتاج إلى حساب GitHub).</string>
+    <string name="crash_open">افتح GitHub</string>
+    <string name="crash_copied">نُسخ.</string>
+    <string name="process_system_ui">واجهة النظام</string>
+    <string name="process_system_server">إطار عمل النظام</string>
+    <string name="process_app">تطبيق NoLockQS</string>
 </resources>

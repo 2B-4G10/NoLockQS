@@ -1,0 +1,44 @@
+name: Crash reports
+
+# Groups crash reports, so each crash has one issue however many people report it: a report of a
+# crash that already has an issue is closed as its duplicate, and that issue gets a comment with
+# the report's version, Android and device, and counts the reports in its title. A crash fixed
+# and closed that comes back is reopened. See .github/scripts/group-crash-report.py.
+# Reports come from the app's "Report on GitHub" button, which opens the crash_report.yml issue
+# form filled in; the form labels them "crash". Adding the label to any issue with a stack trace
+# groups it too, and an edit that adds the trace to a report without one groups it then.
+# It only uses Python on the runner, like the other workflows, and never builds or releases.
+
+on:
+  issues:
+    types: [opened, labeled, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+# One report at a time, so two reports of a new crash at once still end up in one issue.
+concurrency:
+  group: crash-reports
+  cancel-in-progress: false
+
+jobs:
+  group:
+    name: Group the crash report
+    if: "${{ contains(github.event.issue.labels.*.name, 'crash') && !contains(github.event.issue.labels.*.name, 'duplicate') && (github.event.action != 'labeled' || github.event.label.name == 'crash') }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+
+      # The issue is read from the event file, never put into a command line.
+      - name: Group it
+        run: python3 -I .github/scripts/group-crash-report.py
