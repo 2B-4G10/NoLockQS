@@ -102,4 +102,28 @@
     <string name="compatibility_info">Works on rooted phones with Android 15 or newer: Pixels, and ROMs with near-stock (AOSP) System UI.</string>
     <string name="privacy_info">No data collected. Everything, the attempt history too, stays on your device.</string>
     <string name="made_in">Made in Saudi 🇸🇦</string>
+    <!-- Crash reports -->
+    <string name="crash_channel_name">Errors</string>
+    <string name="crash_channel_description">When NoLockQS runs into an error of its own, so you can report it.</string>
+    <string name="crash_alert_title">NoLockQS ran into an error</string>
+    <string name="crash_alert_text">Tap to see what happened and report it on GitHub, so it can be fixed.</string>
+    <string name="crash_title">Crash reports</string>
+    <plurals name="crash_body">
+        <item quantity="one">NoLockQS caught an error of its own. Report it to help fix it: it opens a GitHub issue with the details filled in, which you read and submit yourself. Nothing is sent before you do, and the same crash from everyone is grouped into one issue.</item>
+        <item quantity="other">NoLockQS caught %1$d different errors of its own. Report them to help fix them: each opens a GitHub issue with the details filled in, which you read and submit yourself. Nothing is sent before you do, and the same crash from everyone is grouped into one issue.</item>
+    </plurals>
+    <string name="crash_report_button">Report on GitHub</string>
+    <string name="crash_clear_button">Clear</string>
+    <string name="crash_clear_title">Clear the crash reports?</string>
+    <string name="crash_pick_title">Which error?</string>
+    <plurals name="crash_seen">
+        <item quantity="one">seen once</item>
+        <item quantity="other">seen %1$d times</item>
+    </plurals>
+    <string name="crash_dialog_hint">Opens a new GitHub issue with these details filled in. Read it, then submit it there (you need a GitHub account).</string>
+    <string name="crash_open">Open GitHub</string>
+    <string name="crash_copied">Copied.</string>
+    <string name="process_system_ui">System UI</string>
+    <string name="process_system_server">System Framework</string>
+    <string name="process_app">NoLockQS app</string>
 </resources>

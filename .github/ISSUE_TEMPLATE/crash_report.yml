@@ -1,0 +1,62 @@
+# The app's "Report on GitHub" button opens this form with every field filled in (the field ids
+# are its link's parameters, see app/.../CrashLog.kt). The "Crash reports" workflow then groups
+# reports of the same crash into one issue.
+name: Crash report
+description: NoLockQS ran into an error. The app's Crash reports card fills this in for you.
+title: "Crash: "
+labels: [crash]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Reports of the same crash are grouped into one issue automatically,
+        so if this one is already known, yours is added to it as one more report.
+        Please check that nothing below is private before you submit.
+  - type: input
+    id: version
+    attributes:
+      label: NoLockQS version
+      placeholder: "2.12"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "17 (SDK 37), build CP2A.261105.001"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and ROM
+      placeholder: "Google Pixel 9 (tokay), stock"
+    validations:
+      required: true
+  - type: input
+    id: process
+    attributes:
+      label: Where it crashed
+      description: System UI, System Framework or the NoLockQS app.
+  - type: input
+    id: where
+    attributes:
+      label: Details
+      description: Filled in by the app, such as the hooked method.
+  - type: input
+    id: count
+    attributes:
+      label: Times seen on this phone
+  - type: textarea
+    id: trace
+    attributes:
+      label: Stack trace
+      description: From the app's Crash reports card, or the NoLockQS lines of a logcat.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you doing?
+      description: Optional. Anything that helps to make it happen again.

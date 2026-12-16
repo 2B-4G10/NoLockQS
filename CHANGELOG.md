@@ -5,6 +5,19 @@ A section starts with `## v<version>`, then an optional one-line summary as a qu
 these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### 🧹 Under the hood`.
 A release without a section gets notes made from its commits.
 
+## v2.13
+
+> Errors of NoLockQS's own can now be reported in one tap, and each crash gets one issue.
+
+### ✨ Highlights
+
+- **🐞 Crash reports.** If NoLockQS runs into an error in System UI, System Framework or the app, it keeps the details and a quiet notification tells you. A new **Crash reports** card under **Troubleshooting** shows what happened, and **Report on GitHub** opens an issue with everything filled in: you read it and send it yourself. Nothing leaves your phone before you do, and NoLockQS still has no internet permission.
+- **🧩 One issue per crash.** Reports of the same crash, from anyone, are grouped into one issue on GitHub, which counts them and lists each phone and version. A fixed crash that comes back reopens its issue.
+
+### 🔄 Changes
+
+- The **Diagnostics report** lists the crashes caught too.
+
 ## v2.12 · 2026-12-15
 
 > A maintenance release that keeps NoLockQS on the newest toolchain and libraries.

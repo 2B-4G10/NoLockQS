@@ -91,4 +91,26 @@
     <string name="compatibility_info">适用于已 Root、Android 15 或更高版本的手机：Pixel，以及系统界面接近原生（AOSP）的 ROM。</string>
     <string name="privacy_info">不收集任何数据。所有内容（包括拦截记录）都保留在您的设备上。</string>
     <string name="made_in">沙特制造 🇸🇦</string>
+    <!-- Crash reports -->
+    <string name="crash_channel_name">错误</string>
+    <string name="crash_channel_description">NoLockQS 自身出错时通知你，方便你报告。</string>
+    <string name="crash_alert_title">NoLockQS 出错了</string>
+    <string name="crash_alert_text">点按查看详情，并在 GitHub 上报告，以便修复。</string>
+    <string name="crash_title">崩溃报告</string>
+    <plurals name="crash_body">
+        <item quantity="other">NoLockQS 捕获到 %1$d 个自身错误。报告它们有助于修复：每个都会打开一个已填好详情的 GitHub 问题，由你阅读并亲自提交。你提交之前不会发送任何内容，所有人遇到的同一崩溃会归入同一个问题。</item>
+    </plurals>
+    <string name="crash_report_button">在 GitHub 上报告</string>
+    <string name="crash_clear_button">清除</string>
+    <string name="crash_clear_title">清除崩溃报告？</string>
+    <string name="crash_pick_title">哪个错误？</string>
+    <plurals name="crash_seen">
+        <item quantity="other">出现 %1$d 次</item>
+    </plurals>
+    <string name="crash_dialog_hint">将打开一个已填好以下详情的新 GitHub 问题。阅读后在那里提交（需要 GitHub 帐号）。</string>
+    <string name="crash_open">打开 GitHub</string>
+    <string name="crash_copied">已复制。</string>
+    <string name="process_system_ui">系统界面</string>
+    <string name="process_system_server">系统框架</string>
+    <string name="process_app">NoLockQS 应用</string>
 </resources>
