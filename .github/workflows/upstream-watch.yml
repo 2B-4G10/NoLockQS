@@ -1,0 +1,53 @@
+name: Upstream watch
+
+# Opens an issue, labeled "upstream", when something NoLockQS depends on changes outside this
+# repository: a new Magisk or Vector release, an Android beta, QPR or new version announced on the
+# Android Developers Blog, a new Android release branch in AOSP, or a change in the AOSP source
+# of a class the module hooks (a hooked method that disappears is called out). The hooked classes
+# are read from NoLockXposedModule.kt. What was already seen is kept in one closed issue labeled
+# "upstream-watch-state". See .github/scripts/watch-upstream.py.
+#
+# It only reads public pages and APIs, uses Python on the runner and no actions, and never
+# builds, pushes or releases. Run it by hand with "Dry run" ticked to see what it would open.
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show what would be opened, without opening issues or saving"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check upstream
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Self-test
+        run: python3 -I .github/scripts/watch-upstream.py --self-test
+
+      - name: Check Magisk, Vector, Android and AOSP
+        env:
+          DRY_RUN: ${{ inputs.dry_run == true }}
+        run: python3 -I .github/scripts/watch-upstream.py
