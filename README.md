@@ -4,7 +4,7 @@
 
 <div align="center">
 
-<img src=".github/assets/icon.png" width="128" alt="NoLockQS icon">
+<img src=".github/assets/banner.png" width="100%" alt="NoLockQS: a locked phone should stay locked">
 
 # The NoLockQS Project 🔐🚫
 
