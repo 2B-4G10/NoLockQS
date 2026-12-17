@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoLockQS · What's new</title>
+<meta name="description" content="Every NoLockQS release and what it brought: new features, fixes and updates.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="NoLockQS · What's new">
+<meta property="og:description" content="Every NoLockQS release and what it brought.">
+<meta property="og:image" content="https://2b-4g10.github.io/NoLockQS/icon.png">
+<style>
+  :root {
+    --bg: #f4f3fb; --ink: #1b1a2e; --muted: #55536b; --line: rgba(27, 26, 46, .10);
+    --glass: rgba(255, 255, 255, .62); --glass-edge: rgba(255, 255, 255, .85);
+    --primary: #5b4bdb; --primary-soft: #e4dfff; --on-primary: #fff;
+    --teal: #0f8f86; --pink: #a0418a; --amber: #b26a00; --red: #ba1a1a;
+    --glow1: rgba(124, 99, 255, .35); --glow2: rgba(20, 184, 166, .28); --glow3: rgba(236, 72, 153, .22);
+    --shadow: 0 10px 30px rgba(40, 30, 110, .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e0d1a; --ink: #ecebf7; --muted: #aeabc6; --line: rgba(255, 255, 255, .09);
+      --glass: rgba(30, 28, 52, .55); --glass-edge: rgba(255, 255, 255, .10);
+      --primary: #b5a9ff; --primary-soft: rgba(124, 99, 255, .22); --on-primary: #1a0f5c;
+      --teal: #5eead4; --pink: #f0a8dc; --amber: #ffc36b; --red: #ffb4ab;
+      --glow1: rgba(124, 99, 255, .30); --glow2: rgba(20, 184, 166, .20); --glow3: rgba(236, 72, 153, .18);
+      --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(40rem 30rem at 10% -5%, var(--glow1), transparent 65%),
+      radial-gradient(36rem 28rem at 100% 25%, var(--glow2), transparent 65%),
+      radial-gradient(34rem 30rem at 30% 105%, var(--glow3), transparent 65%);
+  }
+  a { color: var(--primary); }
+  code {
+    font: .88em/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--primary-soft); padding: .15em .4em; border-radius: 6px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .glass {
+    background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 22px;
+    box-shadow: var(--shadow); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  header.top { position: sticky; top: 0; z-index: 10; padding: 12px 0; }
+  header.top .bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; }
+  header.top img { width: 36px; height: 36px; border-radius: 10px; }
+  header.top .name { font-weight: 700; letter-spacing: .2px; }
+  header.top nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  header.top nav a {
+    text-decoration: none; color: var(--muted); font-size: .92rem; padding: 6px 10px; border-radius: 10px;
+  }
+  header.top nav a:hover { color: var(--ink); background: var(--primary-soft); }
+
+  .hero { margin: 26px 0 22px; padding: 30px 28px; display: grid; gap: 18px; grid-template-columns: 1fr auto; align-items: center; }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.15; }
+  .hero p { margin: 0; color: var(--muted); }
+  .hero .latest { margin-top: 14px; font-size: .95rem; }
+  .hero .latest b { color: var(--ink); }
+  .actions { display: flex; flex-direction: column; gap: 10px; min-width: 210px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    padding: 12px 18px; border-radius: 14px; font-weight: 600; border: 1px solid transparent;
+  }
+  .btn.primary { background: var(--primary); color: var(--on-primary); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { border-color: var(--line); color: var(--ink); background: transparent; }
+  .btn.ghost:hover { background: var(--primary-soft); }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .chip {
+    font: inherit; font-size: .92rem; cursor: pointer; color: var(--ink);
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass);
+  }
+  .chip[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+  .timeline { position: relative; display: grid; gap: 18px; margin-bottom: 40px; }
+  .release { padding: 22px 24px; }
+  .release.featured { border-color: color-mix(in srgb, var(--primary) 45%, var(--glass-edge)); }
+  .release .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .release h2 { margin: 0; font-size: 1.45rem; }
+  .release h2 a { color: inherit; text-decoration: none; }
+  .release h2 a:hover { text-decoration: underline; }
+  .release time { color: var(--muted); font-size: .92rem; }
+  .badge {
+    font-size: .75rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+  }
+  .badge.next { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+  .badge.maint { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); }
+  .badge.latest { background: var(--primary); color: var(--on-primary); }
+  .release .links { margin-left: auto; display: flex; gap: 12px; font-size: .9rem; }
+  .release .links a { text-decoration: none; }
+  .release .links a:hover { text-decoration: underline; }
+  .summary { margin: 10px 0 4px; font-size: 1.08rem; font-weight: 500; }
+  .group { margin-top: 16px; }
+  .group h3 {
+    margin: 0 0 8px; font-size: .82rem; letter-spacing: .6px; text-transform: uppercase; color: var(--muted);
+  }
+  .group ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+  .group li { position: relative; padding-left: 18px; }
+  .group li::before {
+    content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--muted); opacity: .55;
+  }
+  .group.highlights li {
+    padding: 12px 14px 12px 16px; border-radius: 14px; background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+  }
+  .group.highlights li::before { display: none; }
+  .group.fixes h3 { color: var(--red); }
+  .group.under h3 { color: var(--teal); }
+  .callout {
+    margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: .95rem;
+    border-left: 3px solid var(--primary); background: color-mix(in srgb, var(--primary) 9%, transparent);
+  }
+  .callout b.kind { display: block; font-size: .78rem; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 2px; }
+  .callout.important, .callout.warning, .callout.caution { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 11%, transparent); }
+  .callout.tip { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, transparent); }
+  .callout p { margin: 0; }
+  .release p.para { margin: 8px 0 0; }
+
+  .state { padding: 22px 24px; color: var(--muted); }
+  footer { color: var(--muted); font-size: .88rem; text-align: center; padding: 10px 0 40px; }
+
+  @media (max-width: 640px) {
+    .hero { grid-template-columns: 1fr; padding: 24px 20px; }
+    .actions { min-width: 0; }
+    .release { padding: 18px; }
+    .release .links { margin-left: 0; width: 100%; }
+    header.top nav a.hide-sm { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .release { animation: rise .35s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar glass">
+      <img src="icon.png" alt="">
+      <span class="name">NoLockQS</span>
+      <nav>
+        <a href="#releases">Releases</a>
+        <a class="hide-sm" href="https://modules.lsposed.org/module/io.github.i2B4G10.NoLockQS">Xposed repo</a>
+        <a href="https://github.com/2B-4G10/NoLockQS">GitHub</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero glass">
+    <div>
+      <h1>What's new in NoLockQS</h1>
+      <p>Every release and what it brought: new features, fixes and updates, newest first.</p>
+      <p class="latest" id="latest">Loading the latest release…</p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" id="download" href="https://github.com/2B-4G10/NoLockQS/releases/latest">⬇ Download latest</a>
+      <a class="btn ghost" href="https://github.com/2B-4G10/NoLockQS#readme">How to install</a>
+    </div>
+  </section>
+
+  <div class="filters" role="group" aria-label="Show">
+    <button class="chip" data-filter="all" aria-pressed="true">All releases</button>
+    <button class="chip" data-filter="features" aria-pressed="false">✨ With new features</button>
+    <button class="chip" data-filter="fixes" aria-pressed="false">🐞 With fixes</button>
+    <button class="chip" data-filter="maint" aria-pressed="false">🧹 Maintenance</button>
+  </div>
+
+  <section class="timeline" id="releases" aria-live="polite">
+    <div class="state glass">Loading the changelog…</div>
+  </section>
+</main>
+
+<footer>
+  NoLockQS by <a href="https://github.com/2B-4G10">2B-4G10</a>. This page reads
+  <a href="https://github.com/2B-4G10/NoLockQS/blob/main/CHANGELOG.md">CHANGELOG.md</a>, so it shows each release as soon as it's written.
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const REPO = "2B-4G10/NoLockQS";
+  const CHANGELOG = `https://raw.githubusercontent.com/${REPO}/main/CHANGELOG.md`;
+  const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
+  const list = document.getElementById("releases");
+
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Inline Markdown: code, bold, italics, links and bare issue numbers. Input is escaped first.
+  function inline(text) {
+    const codes = [];
+    let s = esc(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
+         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+         .replace(/(^|[\s(])_([^_]+)_(?=[\s).,!?]|$)/g, "$1<em>$2</em>")
+         .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,!?]|$)/g, "$1<em>$2</em>");
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+  }
+
+  const GROUPS = [
+    [/highlight/i, "highlights"], [/fix/i, "fixes"], [/change/i, "changes"], [/under the hood/i, "under"],
+  ];
+
+  // Splits CHANGELOG.md into releases: "## v<version>[ · <date>]", a "> summary" line,
+  // "### <group>" lists and "> [!NOTE]" style callouts.
+  function parse(md) {
+    const releases = [];
+    let rel = null, group = null, callout = null, item = null;
+    const close = () => { item = null; callout = null; };
+    for (const raw of md.split(/\r?\n/)) {
+      const line = raw.replace(/\s+$/, "");
+      let m;
+      if ((m = line.match(/^## v(\S+)(?:\s*[·:-]\s*(\d{4}-\d{2}-\d{2}))?/))) {
+        rel = { version: m[1], date: m[2] || null, summary: "", groups: [], callouts: [], paras: [] };
+        releases.push(rel); group = null; close(); continue;
+      }
+      if (!rel) continue;
+      if ((m = line.match(/^###\s+(.*)$/))) {
+        const title = m[1];
+        const kind = (GROUPS.find(([re]) => re.test(title)) || [null, "other"])[1];
+        group = { title, kind, items: [] }; rel.groups.push(group); close(); continue;
+      }
+      if ((m = line.match(/^>\s*\[!(\w+)\]\s*$/))) {
+        callout = { kind: m[1].toLowerCase(), text: [] }; rel.callouts.push(callout); item = null; continue;
+      }
+      if ((m = line.match(/^>\s?(.*)$/))) {
+        if (callout) callout.text.push(m[1]);
+        else if (!group && !rel.summary) rel.summary = m[1];
+        else rel.paras.push(m[1]);
+        continue;
+      }
+      if ((m = line.match(/^\s*[-*]\s+(.*)$/))) {
+        callout = null;
+        if (!group) { group = { title: "", kind: "other", items: [] }; rel.groups.push(group); }
+        item = [m[1]]; group.items.push(item); continue;
+      }
+      if (!line.trim()) { close(); continue; }
+      if (item && /^\s+/.test(raw)) { item.push(line.trim()); continue; }
+      if (callout) { callout.text.push(line.trim()); continue; }
+      rel.paras.push(line.trim());
+    }
+    return releases;
+  }
+
+  function kinds(rel) {
+    const set = new Set(rel.groups.filter(g => g.items.length).map(g => g.kind));
+    return {
+      features: set.has("highlights"),
+      fixes: set.has("fixes"),
+      maint: set.size > 0 && [...set].every(k => k === "under"),
+    };
+  }
+
+  const fmtDate = d => {
+    const dt = new Date(d + "T12:00:00Z");
+    return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  };
+
+  function render(releases, published) {
+    const tags = published ? new Map(published.map(r => [r.tag_name.replace(/^v/i, ""), r])) : null;
+    const isOut = (rel, i) => tags ? tags.has(rel.version) : (rel.date !== null || i > 0);
+    const latest = releases.find(isOut);
+
+    list.innerHTML = releases.map((rel, i) => {
+      const out = isOut(rel, i);
+      const gh = tags && tags.get(rel.version);
+      const date = rel.date || (gh && gh.published_at && gh.published_at.slice(0, 10));
+      const k = kinds(rel);
+      const badges = [
+        !out ? '<span class="badge next">Coming next</span>' : "",
+        rel === latest ? '<span class="badge latest">Latest</span>' : "",
+        k.maint ? '<span class="badge maint">Maintenance</span>' : "",
+      ].join("");
+      const links = out ? `
+        <span class="links">
+          <a href="https://github.com/${REPO}/releases/tag/v${esc(rel.version)}">Release page</a>
+          ${gh && gh.assets && gh.assets[0] ? `<a href="${esc(gh.assets[0].browser_download_url)}">⬇ APK</a>` : ""}
+        </span>` : "";
+      const groups = rel.groups.filter(g => g.items.length).map(g => `
+        <div class="group ${g.kind}">
+          ${g.title ? `<h3>${inline(g.title)}</h3>` : ""}
+          <ul>${g.items.map(it => `<li>${inline(it.join(" "))}</li>`).join("")}</ul>
+        </div>`).join("");
+      const paras = rel.paras.map(p => `<p class="para">${inline(p)}</p>`).join("");
+      const callouts = rel.callouts.map(c => `
+        <div class="callout ${esc(c.kind)}"><b class="kind">${esc(c.kind)}</b><p>${inline(c.text.join(" "))}</p></div>`).join("");
+      const id = "v" + rel.version.replace(/[^\w.-]/g, "");
+      return `
+        <article class="release glass${k.features ? " featured" : ""}" id="${esc(id)}"
+                 data-features="${k.features}" data-fixes="${k.fixes}" data-maint="${k.maint}">
+          <div class="head">
+            <h2><a href="#${esc(id)}">v${esc(rel.version)}</a></h2>
+            ${date ? `<time datetime="${esc(date)}">${esc(fmtDate(date))}</time>` : ""}
+            ${badges}${links}
+          </div>
+          ${rel.summary ? `<p class="summary">${inline(rel.summary)}</p>` : ""}
+          ${paras}${groups}${callouts}
+        </article>`;
+    }).join("");
+
+    const latestEl = document.getElementById("latest");
+    if (latest) {
+      const gh = tags && tags.get(latest.version);
+      latestEl.innerHTML = `Latest release: <b>v${esc(latest.version)}</b>` +
+        (latest.summary ? ` · ${inline(latest.summary)}` : "");
+      if (gh && gh.assets && gh.assets[0]) document.getElementById("download").href = gh.assets[0].browser_download_url;
+      document.getElementById("download").textContent = `⬇ Download v${latest.version}`;
+    } else {
+      latestEl.textContent = "";
+    }
+    applyFilter(currentFilter);
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+
+  let currentFilter = "all";
+  function applyFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.filter === f)));
+    document.querySelectorAll(".release").forEach(r => { r.hidden = f !== "all" && r.dataset[f] !== "true"; });
+  }
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => applyFilter(c.dataset.filter)));
+
+  // The changelog is required; the releases list only adds dates, APK links and which versions are out.
+  const releasesReq = fetch(RELEASES, { headers: { Accept: "application/vnd.github+json" } })
+    .then(r => r.ok ? r.json() : null).then(j => Array.isArray(j) ? j.filter(r => !r.draft) : null).catch(() => null);
+  fetch(CHANGELOG, { cache: "no-cache" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(async md => render(parse(md), await releasesReq))
+    .catch(() => {
+      list.innerHTML = `<div class="state glass">The changelog couldn't be loaded right now.
+        Read it on <a href="https://github.com/${REPO}/blob/main/CHANGELOG.md">GitHub</a> instead.</div>`;
+      document.getElementById("latest").textContent = "";
+    });
+})();
+</script>
+</body>
+</html>

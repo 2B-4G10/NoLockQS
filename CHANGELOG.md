@@ -4,6 +4,7 @@ Each release on GitHub and in the Xposed Modules Repository takes its notes from
 A section starts with `## v<version>`, then an optional one-line summary as a quote, then any of
 these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### 🧹 Under the hood`.
 A release without a section gets notes made from its commits.
+The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
 ## v2.13
 

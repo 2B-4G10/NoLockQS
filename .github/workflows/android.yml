@@ -15,6 +15,7 @@ on:
       - 'LICENSES/**'
       - '.github/assets/**'
       - '.github/FUNDING.yml'
+      - 'docs/**'
   pull_request:
     branches: [ main ]
     paths-ignore:
@@ -23,6 +24,7 @@ on:
       - 'LICENSES/**'
       - '.github/assets/**'
       - '.github/FUNDING.yml'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
