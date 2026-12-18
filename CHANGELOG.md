@@ -6,12 +6,13 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
-## v2.14
+## v2.14 · 2026-12-18
 
-> Fixes for the first minutes after a restart.
+> Quick Settings stays blocked on the newest Android 17 builds, and the first minutes after a restart are fixed.
 
 ### 🐞 Fixes
 
+- **🛡️ Quick Settings blocked on Android 17 QPR2.** On builds that use the new scene container, System UI moved the code that opens Quick Settings to a new class, so the lock screen could let it through. NoLockQS now blocks it there too. Older builds work as before.
 - **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved, and v2.13 showed a crash report after every restart. They are saved now, with no crash report.
 - **🟢 Module status after a restart.** Opening the app the first time after a restart no longer shows **Module inactive** while the protection already works, or the wrong theme.
 
