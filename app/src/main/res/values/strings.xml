@@ -35,7 +35,7 @@
     <string name="alerts_title">Alert me</string>
     <string name="alerts_body">Get a notification after each blocked attempt or failed unlock. It makes no sound and never shows on the lock screen, so you see it once you unlock.</string>
     <string name="alerts_body_no_permission">Alerts are on, but NoLockQS isn\'t allowed to send notifications. Allow them in Android\'s settings for NoLockQS.</string>
-    <string name="attempts_empty">No blocked attempts yet. Each time the power menu or Quick Settings is refused, or someone fails to unlock your phone with a wrong PIN, pattern, password, fingerprint or face, it shows up here.</string>
+    <string name="attempts_empty">No blocked attempts yet. Each time the power menu or a request to open Quick Settings is refused, or someone fails to unlock your phone with a wrong PIN, pattern, password, fingerprint or face, it shows up here.</string>
     <plurals name="attempts_summary">
         <item quantity="one">%1$d blocked attempt:</item>
         <item quantity="other">%1$d blocked attempts:</item>

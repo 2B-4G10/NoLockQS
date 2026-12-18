@@ -33,7 +33,7 @@
     <string name="alerts_title">提醒我</string>
     <string name="alerts_body">每次拦截或解锁失败后发送一条通知。它不会发出声音，也不会显示在锁屏上，解锁后即可看到。</string>
     <string name="alerts_body_no_permission">提醒已开启，但 NoLockQS 没有发送通知的权限。请在 Android 设置中为 NoLockQS 允许通知。</string>
-    <string name="attempts_empty">暂无已拦截的尝试。每当电源菜单或快捷设置被拒绝打开，或有人用错误的 PIN 码、图案、密码、指纹或面孔解锁手机失败，都会记录在这里。</string>
+    <string name="attempts_empty">暂无已拦截的尝试。每当电源菜单或打开快捷设置的请求被拒绝，或有人用错误的 PIN 码、图案、密码、指纹或面孔解锁手机失败，都会记录在这里。</string>
     <plurals name="attempts_summary">
         <item quantity="other">已拦截 %1$d 次尝试：</item>
     </plurals>

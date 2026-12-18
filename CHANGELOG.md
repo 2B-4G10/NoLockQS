@@ -6,6 +6,19 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v2.14
+
+> Fixes for the first minutes after a restart.
+
+### 🐞 Fixes
+
+- **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved, and v2.13 showed a crash report after every restart. They are saved now, with no crash report.
+- **🟢 Module status after a restart.** Opening the app the first time after a restart no longer shows **Module inactive** while the protection already works, or the wrong theme.
+
+### 🔄 Changes
+
+- The history's wording says what it lists: blocked power menus, requests to open Quick Settings and failed unlocks. A plain pull-down only shows notifications and isn't listed.
+
 ## v2.13 · 2026-12-18
 
 > Errors of NoLockQS's own can now be reported in one tap, and each crash gets one issue.
