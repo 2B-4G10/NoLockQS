@@ -4,6 +4,8 @@
 # and Google's Maven repository all drop requests now and then. A build that fails for any other
 # reason fails at once. Used by Android CI and the weekly update check, so that a network hiccup
 # neither fails a release nor makes the update check drop an update that builds.
+# The build runs third-party code (Gradle, plugins, libraries), so it never sees the workflow's
+# GitHub token, and no Gradle daemon is left running to watch the steps that use the token.
 set -uo pipefail
 
 attempts=2
@@ -13,7 +15,7 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
 for attempt in $(seq 1 "$attempts"); do
-  ./gradlew "$@" 2>&1 | tee "$log"
+  env -u GH_TOKEN -u GITHUB_TOKEN ./gradlew --no-daemon "$@" 2>&1 | tee "$log"
   status=${PIPESTATUS[0]}
   if [ "$status" -eq 0 ]; then
     exit 0

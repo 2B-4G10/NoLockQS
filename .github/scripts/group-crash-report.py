@@ -129,7 +129,20 @@ def trace_of(body):
     return body or ""
 
 
+MAX_DETAIL = 80
+
+
+def quoted(value):
+    """A reporter's answer as inline code: one short line that can't mention anyone, link or format."""
+    text = " ".join(value.split()).replace("`", "'")
+    if len(text) > MAX_DETAIL:
+        text = text[:MAX_DETAIL - 1] + "…"
+    return f"`{text}`"
+
+
 def summary(issue):
+    """The report's details for the comment on the crash's issue. Anyone can file a report, so
+    its answers are quoted, never posted as they are."""
     f = fields(issue.get("body"))
     parts = [
         ("NoLockQS", f.get("NoLockQS version")),
@@ -137,7 +150,8 @@ def summary(issue):
         ("", f.get("Device and ROM")),
         ("in", f.get("Where it crashed")),
     ]
-    text = ", ".join(f"{name} {value}".strip() for name, value in parts if value and value != "_No response_")
+    text = ", ".join(f"{name} {quoted(value)}".strip() for name, value in parts
+                     if value and value.strip() and value != "_No response_")
     return text or "no details given"
 
 
@@ -289,7 +303,12 @@ def self_test():
             "### Device and ROM\n\nGoogle Pixel 9 (tokay)\n\n### Where it crashed\n\nSystem UI\n\n"
             "### Stack trace\n\n```text\n" + SAMPLE + "```\n\n### What were you doing?\n\n_No response_\n")
     assert fingerprint(trace_of(body)) == fp
-    assert summary({"body": body}) == "NoLockQS 2.12, Android 17 (SDK 37), Google Pixel 9 (tokay), in System UI", summary({"body": body})
+    assert summary({"body": body}) == "NoLockQS `2.12`, Android `17 (SDK 37)`, `Google Pixel 9 (tokay)`, in `System UI`", summary({"body": body})
+    # A reporter's text can't ping anyone, link or break out of its quote.
+    hostile = body.replace("Google Pixel 9 (tokay)", "@2B-4G10 see [fix](https://evil.example) `x`\n\n# big" + "a" * 200)
+    device = summary({"body": hostile}).split(", ")[2]
+    assert device.startswith("`@2B-4G10 see [fix](https://evil.example) 'x' # big") and device.endswith("…`"), device
+    assert device.count("`") == 2 and len(device) == MAX_DETAIL + 2, device
     # A bare trace pasted into a plain issue.
     assert fingerprint(trace_of("It crashed:\n\n" + SAMPLE)) == fp
     # Without own frames, the top frames count.
