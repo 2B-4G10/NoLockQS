@@ -26,6 +26,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Restarts the app's process when System UI started it before the first unlock. -->
+        <activity
+            android:name=".RestartActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:process=":restart"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Reports and crash reports from the hooks in System UI and System Framework (see
              Reports). Only senders holding STATUS_BAR_SERVICE, which no ordinary app can, reach
              it. It also runs before the first unlock after a restart. -->

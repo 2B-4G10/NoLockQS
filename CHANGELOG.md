@@ -16,7 +16,7 @@ A release without a section gets notes made from its commits.
 
 ### 🐞 Fixes
 
-- **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved. They are now, and no crash report is left behind.
+- **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved. They are now, and no crash report is left behind. Opening the app the first time after a restart no longer shows **Module inactive** or the wrong theme.
 
 ### 🔄 Changes
 

@@ -1,10 +1,6 @@
 package com.example.nolockqs
 
 import android.app.Application
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
@@ -34,33 +30,23 @@ class NoLockApplication : Application(), XposedServiceHelper.OnServiceListener {
 
     private var service: XposedService? = null
 
+    /**
+     * True when System UI started this process before the first unlock after a restart: the
+     * alerts receiver runs then too. Such a process can't read the theme and never gets the
+     * framework's service, so [MainActivity] restarts it once the screens are opened.
+     */
+    var startedBeforeUnlock = false
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        if (getProcessName().endsWith(RestartActivity.PROCESS_SUFFIX)) return
         recordCrashes()
-        applyThemeOnceUnlocked()
+        startedBeforeUnlock = !getSystemService(UserManager::class.java).isUserUnlocked
+        // The theme's storage can't be read before the first unlock; Android keeps the app's
+        // theme itself meanwhile, and a process started then is restarted before it shows anything.
+        if (!startedBeforeUnlock) AppTheme.apply(this)
         XposedServiceHelper.registerListener(this)
-    }
-
-    /**
-     * Hands the saved theme to Android. The alerts receiver starts the app before the first unlock
-     * after a reboot too, when the theme's storage can't be read yet; Android still has the theme
-     * then, as it keeps its own copy, so it is set again only once the phone is unlocked.
-     */
-    private fun applyThemeOnceUnlocked() {
-        if (getSystemService(UserManager::class.java).isUserUnlocked) {
-            AppTheme.apply(this)
-            return
-        }
-        registerReceiver(
-            object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
-                    runCatching { unregisterReceiver(this) }
-                    AppTheme.apply(this@NoLockApplication)
-                }
-            },
-            IntentFilter(Intent.ACTION_USER_UNLOCKED),
-            RECEIVER_NOT_EXPORTED,
-        )
     }
 
     /**
