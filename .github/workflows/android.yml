@@ -50,11 +50,14 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     env:
       MODULE_PROP: app/src/main/resources/META-INF/xposed/module.prop
-      GH_TOKEN: ${{ github.token }}
+      # The token is given only to the steps that use it, never to the build: Gradle runs
+      # third-party code. .github/scripts/gradle.sh also keeps it out.
       GH_REPO: ${{ github.repository }}
 
     steps:
       - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
@@ -66,6 +69,8 @@ jobs:
       # gradle/gradle-daemon-jvm.properties. A new version on main is published as v<version>.
       - name: Read version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^version=//p' "$MODULE_PROP" | tr -d '[:space:]')
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -101,6 +106,7 @@ jobs:
       # made from the commit subjects, which reads less well, so a pull request is reminded.
       - name: Check the changelog
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           if [ -z "$(.github/scripts/changelog.sh "$VERSION")" ] \
@@ -150,6 +156,7 @@ jobs:
       - name: Publish the release
         if: steps.version.outputs.release == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
@@ -172,6 +179,7 @@ jobs:
       - name: Put the Dependabot update on main
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
         env:
+          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           GIT_COMMITTER_NAME: github-actions[bot]

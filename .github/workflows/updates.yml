@@ -57,8 +57,9 @@ jobs:
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git config --local http.extraheader "AUTHORIZATION: basic $auth"
-          git fetch -q --depth=50 origin "$ref"
+          # The token is not saved in .git/config, where the build steps could read it: push-updates.sh
+          # passes it on its own.
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=50 origin "$ref"
           git checkout -q -B main FETCH_HEAD
           echo "Checked out $ref ($(git rev-parse --short HEAD))"
           owner_name=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq '.name // empty' || true)
