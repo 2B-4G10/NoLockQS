@@ -1,8 +1,11 @@
 name: Update check
 
 # Weekly check for updates: the Gradle wrapper, the Android Gradle Plugin, Kotlin, the Android SDK
-# level, the app's libraries and libxposed. Each update is kept only if the build passes. When any
-# is kept, they are released: the version goes up (2.10 to 2.11), the README badge follows and the
+# level, the app's libraries and libxposed. Each update is kept only if it has no known
+# vulnerability (looked up in the free OSV database, osv.dev, by .github/scripts/check-vulns.sh)
+# and the build and Android lint pass. Nothing is released while the release APK would carry a
+# library with a known vulnerability: the run fails and an issue lists them. When any is kept,
+# they are released: the version goes up (2.10 to 2.11), the README badge follows and the
 # version's CHANGELOG.md section lists the updates, which become the release notes. That commit is
 # pushed to main with the workflow's own token, and push-updates.sh starts Android CI, which
 # publishes the signed APK on GitHub and in the Xposed Modules Repository. No update, no release.
@@ -57,8 +60,9 @@ jobs:
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git config --local http.extraheader "AUTHORIZATION: basic $auth"
-          git fetch -q --depth=50 origin "$ref"
+          # The token is not saved in .git/config, where the build steps could read it: push-updates.sh
+          # passes it on its own.
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=50 origin "$ref"
           git checkout -q -B main FETCH_HEAD
           echo "Checked out $ref ($(git rev-parse --short HEAD))"
           owner_name=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq '.name // empty' || true)
@@ -69,7 +73,7 @@ jobs:
       - name: Set up JDK and Android SDK
         run: .github/scripts/setup-toolchain.sh
 
-      - name: Check Gradle, the Android Gradle Plugin, the Android SDK and libxposed
+      - name: Check Gradle, the Android Gradle Plugin, the Android SDK, the libraries and libxposed for updates and known vulnerabilities
         id: check
         env:
           DRY_RUN: ${{ inputs.dry_run == true }}

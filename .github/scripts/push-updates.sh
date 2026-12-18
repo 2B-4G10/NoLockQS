@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Pushes the commit that check-updates.sh or update-downloads-badge.sh made to main, with the
-# workflow's own token, which the checkout saved in .git/config. No personal access token is
+# workflow's own token from GH_TOKEN, given to git for each call only (never saved in .git/config,
+# where the builds before this could read it). No personal access token is
 # needed: main has no branch protection, and an update never changes .github/workflows (the
 # workflow's token can't push such a change). A push made with the workflow's token starts no
 # workflow, so this script starts the ones a push to main would:
@@ -14,12 +15,15 @@
 # actions write, and gh.
 set -euo pipefail
 
+auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+remote() { git -c http.extraheader="AUTHORIZATION: basic $auth" "$@"; }
+
 title=$(git log -1 --format=%s)
 pushed=false
 # main can move while the builds run, so the commit goes on its newest state, up to three times.
 for _ in 1 2 3; do
-  git pull -q --rebase origin main
-  if git push -q origin HEAD:main; then
+  remote pull -q --rebase origin main
+  if remote push -q origin HEAD:main; then
     pushed=true
     break
   fi

@@ -36,8 +36,9 @@ jobs:
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git config --local http.extraheader "AUTHORIZATION: basic $auth"
-          git fetch -q --depth=1 origin main
+          # The token is not saved in .git/config: like the weekly update check, push-updates.sh
+          # passes it on its own.
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin main
           git checkout -q -B main FETCH_HEAD
           owner_name=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq '.name // empty' || true)
           git config --local user.name "${owner_name:-$GITHUB_REPOSITORY_OWNER}"

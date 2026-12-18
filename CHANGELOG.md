@@ -4,8 +4,22 @@ Each release on GitHub and in the Xposed Modules Repository takes its notes from
 A section starts with `## v<version>`, then an optional one-line summary as a quote, then any of
 these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### 🧹 Under the hood`.
 A release without a section gets notes made from its commits.
+The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
-## v2.13
+## v2.14
+
+> Fixes for the first minutes after a restart.
+
+### 🐞 Fixes
+
+- **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved, and v2.13 showed a crash report after every restart. They are saved now, with no crash report.
+- **🟢 Module status after a restart.** Opening the app the first time after a restart no longer shows **Module inactive** while the protection already works, or the wrong theme.
+
+### 🔄 Changes
+
+- The history's wording says what it lists: blocked power menus, requests to open Quick Settings and failed unlocks. A plain pull-down only shows notifications and isn't listed.
+
+## v2.13 · 2026-12-18
 
 > Errors of NoLockQS's own can now be reported in one tap, and each crash gets one issue.
 
@@ -14,14 +28,17 @@ A release without a section gets notes made from its commits.
 - **🐞 Crash reports.** If NoLockQS runs into an error in System UI, System Framework or the app, it keeps the details and a quiet notification tells you. A new **Crash reports** card under **Troubleshooting** shows what happened, and **Report on GitHub** opens an issue with everything filled in: you read it and send it yourself. Nothing leaves your phone before you do, and NoLockQS still has no internet permission.
 - **🧩 One issue per crash.** Reports of the same crash, from anyone, are grouped into one issue on GitHub, which counts them and lists each phone and version. A fixed crash that comes back reopens its issue.
 
-### 🐞 Fixes
-
-- **🔁 After a restart, before the first unlock.** The app closed with an error when System UI woke it before you had unlocked once, so blocked attempts and failed unlocks in that time were not saved. They are now, and no crash report is left behind. Opening the app the first time after a restart no longer shows **Module inactive** or the wrong theme.
-
 ### 🔄 Changes
 
 - The **Diagnostics report** lists the crashes caught too.
-- The history's wording says what it lists: blocked power menus, requests to open Quick Settings and failed unlocks. A plain pull-down only shows notifications and isn't listed.
+- **A What's new page.** Every release's notes, on one page: [2b-4g10.github.io/NoLockQS](https://2b-4g10.github.io/NoLockQS/).
+- **A fresh README** with new screenshots and a feature banner.
+
+### 🧹 Under the hood
+
+- **Safer automatic updates.** Before an update is released, it is checked for known security vulnerabilities (from [osv.dev](https://osv.dev)), together with every library in the APK. An update with one is left out, and a vulnerable release is held back. Each update must also pass Android lint.
+- **Early warning for Android changes.** New Magisk, Vector and Android releases, and changes to the System UI classes NoLockQS hooks, are now watched, so a fix can be ready before you hit a problem.
+- **Hardened crash reporting.** The details of a crash report are quoted safely, and the build never sees the workflow's token.
 
 ## v2.12 · 2026-12-15
 
