@@ -7,10 +7,13 @@
 #  - the app's AndroidX and Material libraries and the Foojay toolchains plugin,
 #  - libxposed (api and service, kept on one version), with targetApiVersion in module.prop when
 #    its API level changes.
-# Each update is applied on top of the previous ones and kept only if the debug and release builds
-# still pass. The ones that build are released: .github/scripts/bump-version.sh bumps the version,
-# sets the README's release badge and writes the version's CHANGELOG.md section, which lists them
-# and becomes the release notes. All of it is committed together, for
+# Each update is applied on top of the previous ones and kept only if it has no known vulnerability
+# and the debug and release builds and Android lint still pass. Known vulnerabilities are looked up
+# in the OSV database by .github/scripts/check-vulns.sh, for the updated package itself and for
+# every library the release APK then carries; nothing is released while the APK would carry one.
+# The ones that pass are released: .github/scripts/bump-version.sh bumps the version, sets the
+# README's release badge and writes the version's CHANGELOG.md section, which lists them and
+# becomes the release notes. All of it is committed together, for
 # .github/scripts/push-updates.sh to push to main, where Android CI publishes the release on GitHub
 # and in the Xposed Modules Repository. No update, no release. An update that can't be applied is
 # left out and reported as a GitHub issue, and a new Android or libxposed API level, whose hooks can
@@ -34,6 +37,22 @@ updated=()       # "<name> <version>" of each update that builds
 changes=()       # the same as "<name>|<old>|<new>", for bump-version.sh
 failed=()        # "<name> <version>" of each update that was left out
 device_tests=()  # new API levels to test on a device
+
+# The known vulnerabilities in the libraries of the release APK as main has them now. An update
+# that adds one is left out; one already there holds back the release (see the end). A check that
+# can't be done fails the run: nothing unchecked is ever released.
+status=0
+runtime_vulns=$(.github/scripts/check-vulns.sh runtime) || status=$?
+if [ "$status" -gt 1 ]; then
+  echo "::error::Could not look up known vulnerabilities in the app's libraries, so nothing is updated or released this week."
+  exit 1
+fi
+if [ -n "$runtime_vulns" ]; then
+  echo "::warning::The release APK on main carries libraries with known vulnerabilities:"
+  echo "$runtime_vulns"
+else
+  echo "No known vulnerabilities in the libraries of the release APK."
+fi
 
 # True when version $1 is newer than version $2.
 newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
@@ -73,18 +92,36 @@ open_issue() {
 }
 
 # Updates <name> from <old> to <new> with the command that follows, then builds. The update is
-# kept if the debug and release builds pass; otherwise the files go back to the last state that
-# built and an issue reports it. Returns whether the update was kept.
+# kept if <new> has no known vulnerability, the debug and release builds and Android lint pass,
+# and the release APK then carries no library with a known vulnerability that it didn't carry
+# before; otherwise the files go back to the last state that was kept and an issue reports it.
+# Returns whether the update was kept.
 try_update() {
-  local name=$1 new=$2 old=$3 log="$RUNNER_TEMP/update.log" problem details=""
+  local name=$1 new=$2 old=$3 log="$RUNNER_TEMP/update.log" problem details="" status=0 vulns added
   shift 3
-  if ! "$@" > "$log" 2>&1; then
+  : > "$log"
+  # An Android SDK platform is not a package with advisories; its update is still built.
+  if [ "$name" != "Android API" ]; then
+    vulns=$(.github/scripts/check-vulns.sh package "$name" "$new" 2>> "$log") || status=$?
+  fi
+  if [ "$status" -eq 1 ]; then
+    problem="$name $new has known vulnerabilities"
+    printf 'Known vulnerabilities (osv.dev):\n%s\n' "$vulns" >> "$log"
+  elif [ "$status" -gt 1 ]; then
+    problem="its known vulnerabilities could not be looked up"
+  elif ! "$@" >> "$log" 2>&1; then
     problem="applying it failed"
   elif git diff --quiet; then
     problem="the version was not where the check expects it"
-  elif ! .github/scripts/gradle.sh :app:assembleDebug :app:assembleRelease --stacktrace >> "$log" 2>&1; then
-    problem="the build failed"
+  elif ! .github/scripts/gradle.sh :app:assembleDebug :app:assembleRelease :app:lintDebug --stacktrace >> "$log" 2>&1; then
+    problem="the build or Android lint failed"
+  elif vulns=$(.github/scripts/check-vulns.sh runtime 2>> "$log"); status=$?; [ "$status" -gt 1 ]; then
+    problem="the known vulnerabilities of the app's libraries could not be looked up"
+  elif added=$(comm -13 <(printf '%s\n' "$runtime_vulns" | sed '/^$/d') <(printf '%s\n' "$vulns" | sed '/^$/d')); [ -n "$added" ]; then
+    problem="the release APK would then carry libraries with known vulnerabilities"
+    printf 'Known vulnerabilities it adds (osv.dev):\n%s\n' "$added" >> "$log"
   else
+    runtime_vulns=$vulns
     git add -u
     updated+=("$name $new")
     changes+=("$name|$old|$new")
@@ -271,6 +308,41 @@ for n, (old, new) in found.items():
     print(f"{n}|{old}|{new}")
 ')
   mapfile -t changes <<< "$merged"
+fi
+
+# The last gate before a release: each released update, Dependabot's included, and the release
+# APK as a whole must have no known vulnerability. Otherwise nothing is committed or released, an
+# issue lists them, and the run fails, so that a person decides; the check tries again next week.
+# A vulnerable library already on main fails the run this way even in a week with no update.
+held=""
+released=()
+for update in "${changes[@]}"; do
+  IFS='|' read -r n o v <<< "$update"
+  released+=("$n $v")
+  [ "$n" != "Android API" ] || continue
+  status=0
+  vulns=$(.github/scripts/check-vulns.sh package "$n" "$v") || status=$?
+  if [ "$status" -gt 1 ]; then
+    echo "::error::Could not look up the known vulnerabilities of $n $v, so nothing is released this week."
+    exit 1
+  fi
+  held+=${vulns:+$vulns$'\n'}
+done
+held+=${runtime_vulns:+$runtime_vulns$'\n'}
+held=$(printf '%s' "$held" | sed '/^$/d' | sort -u)
+if [ -n "$held" ]; then
+  what=anything
+  if [ ${#released[@]} -gt 0 ]; then what=$(join_and "${released[@]}"); fi
+  echo "::error::The release is held back: it would ship known vulnerabilities."
+  echo "$held"
+  open_issue "Release held back: known vulnerabilities in the dependencies" "The weekly update check did not release $what, because the release would carry these known vulnerabilities (from [osv.dev](https://osv.dev), which includes the GitHub Advisory Database):
+
+\`\`\`
+$held
+\`\`\`
+
+Nothing was pushed to main. The check tries again every week and releases on its own once a fixed version is out. To release before that, update or replace the library on main, or, if a vulnerability can't affect NoLockQS, bump \`version\` and \`versionCode\` in \`$MODULE_PROP\` by hand. Close this issue once it is resolved."
+  exit 1
 fi
 
 # The release: version, README badge and changelog section, then one commit for push-updates.sh.
