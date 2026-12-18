@@ -6,7 +6,7 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
-## v2.13
+## v2.13 · 2026-12-18
 
 > Errors of NoLockQS's own can now be reported in one tap, and each crash gets one issue.
 
@@ -18,6 +18,14 @@ The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, rele
 ### 🔄 Changes
 
 - The **Diagnostics report** lists the crashes caught too.
+- **A What's new page.** Every release's notes, on one page: [2b-4g10.github.io/NoLockQS](https://2b-4g10.github.io/NoLockQS/).
+- **A fresh README** with new screenshots and a feature banner.
+
+### 🧹 Under the hood
+
+- **Safer automatic updates.** Before an update is released, it is checked for known security vulnerabilities (from [osv.dev](https://osv.dev)), together with every library in the APK. An update with one is left out, and a vulnerable release is held back. Each update must also pass Android lint.
+- **Early warning for Android changes.** New Magisk, Vector and Android releases, and changes to the System UI classes NoLockQS hooks, are now watched, so a fix can be ready before you hit a problem.
+- **Hardened crash reporting.** The details of a crash report are quoted safely, and the build never sees the workflow's token.
 
 ## v2.12 · 2026-12-15
 
