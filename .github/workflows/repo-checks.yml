@@ -9,6 +9,8 @@ on:
     types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
+  # A new branch is checked for its name too (the shared check's "new branch name" job).
+  create:
   # push-updates.sh starts it after the weekly update check or the downloads badge pushes to main,
   # since a push made with the workflow's own token starts no workflow.
   workflow_dispatch:
