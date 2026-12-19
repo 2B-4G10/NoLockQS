@@ -54,6 +54,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     androidResources {
         // Lists the app's languages (res/resources.properties names the default) so Android's

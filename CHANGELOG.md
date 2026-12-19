@@ -6,6 +6,15 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v2.15
+
+> NoLockQS can no longer trap a phone in a restart loop.
+
+### ✨ Highlights
+
+- **🛟 Safe mode.** If System UI restarts 3 times in a row soon after starting, or System Framework (the whole phone) 2 times, NoLockQS stays out of it and the phone starts as if it weren't installed, well before Android's own rescue steps, which can end in a factory reset prompt. The app shows it under **Crash reports**. Update or reinstall NoLockQS to turn the protections back on.
+- **🧯 Errors stay contained.** An error in NoLockQS's own timers, listeners or receivers inside System UI or System Framework is now caught and kept for a crash report, instead of restarting System UI or the phone.
+
 ## v2.14 · 2026-12-18
 
 > Quick Settings stays blocked on the newest Android 17 builds, and the first minutes after a restart are fixed.
