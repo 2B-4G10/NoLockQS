@@ -65,8 +65,10 @@ else
   echo "Version: v$version is not released yet, so it stays and takes these updates too."
 fi
 
-# README badge, in the form Android CI and readme-badge.yml check.
-sed -i -E "s#(https://img\.shields\.io/badge/release-v)[0-9][0-9.-]*-#\1${new_version//-/--}-#" "$README"
+# README badge, in the form Android CI and readme-badge.yml check. The Arabic and Chinese READMEs
+# carry the same badge and follow along.
+sed -i -E "s#(https://img\.shields\.io/badge/release-v)[0-9][0-9.-]*-#\1${new_version//-/--}-#" \
+  "$README" README.ar.md README.zh-CN.md
 if ! grep -qF "https://img.shields.io/badge/release-v${new_version//-/--}-" "$README"; then
   echo "::error::Could not set the README release badge to v$new_version."
   exit 1

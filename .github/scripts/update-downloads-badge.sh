@@ -11,6 +11,8 @@ set -euo pipefail
 
 REPOS=("$GITHUB_REPOSITORY" "Xposed-Modules-Repo/io.github.i2b4g10.nolockqs")
 README=README.md
+# The Arabic and Chinese READMEs show the same badge.
+READMES=("$README" README.ar.md README.zh-CN.md)
 BADGE_RE='https://img\.shields\.io/badge/downloads-[^-]*-'
 
 total=0
@@ -48,13 +50,13 @@ if ! grep -qE "$BADGE_RE" "$README"; then
   echo "::error file=$README::The README has no downloads badge (https://img.shields.io/badge/downloads-<count>-...)."
   exit 1
 fi
-sed -i -E "s#${BADGE_RE}#https://img.shields.io/badge/downloads-${shown}-#" "$README"
+sed -i -E "s#${BADGE_RE}#https://img.shields.io/badge/downloads-${shown}-#" "${READMES[@]}"
 
-if git diff --quiet -- "$README"; then
+if git diff --quiet -- "${READMES[@]}"; then
   echo "The badge already shows $shown."
   echo "updated=false" >> "${GITHUB_OUTPUT:-/dev/null}"
   exit 0
 fi
-git commit -q -m "README: $shown downloads" -- "$README"
+git commit -q -m "README: $shown downloads" -- "${READMES[@]}"
 echo "The badge now shows $shown."
 echo "updated=true" >> "${GITHUB_OUTPUT:-/dev/null}"
