@@ -6,7 +6,7 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
-## v2.15
+## v2.17 · 2026-12-19
 
 > NoLockQS can no longer trap a phone in a restart loop.
 
