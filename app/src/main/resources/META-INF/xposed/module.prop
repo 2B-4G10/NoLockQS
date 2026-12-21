@@ -1,6 +1,6 @@
 name=NoLockQS
-version=2.18
-versionCode=25
+version=2.19
+versionCode=26
 author=Faisal AlDossary
 description=Blocks Quick Settings and the power menu on the lock screen
 minApiVersion=101
