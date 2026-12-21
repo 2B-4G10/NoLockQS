@@ -275,7 +275,12 @@
 
   function render(releases, published) {
     const tags = published ? new Map(published.map(r => [r.tag_name.replace(/^v/i, ""), r])) : null;
-    const isOut = (rel, i) => tags ? tags.has(rel.version) : (rel.date !== null || i > 0);
+    // Only the newest releases are kept on GitHub, so every version below the newest published one
+    // is out too, even when its release has been deleted.
+    const firstOut = tags ? releases.findIndex(r => tags.has(r.version)) : -1;
+    const isOut = (rel, i) => tags
+      ? tags.has(rel.version) || (firstOut >= 0 && i > firstOut)
+      : (rel.date !== null || i > 0);
     const latest = releases.find(isOut);
 
     list.innerHTML = releases.map((rel, i) => {
@@ -290,7 +295,9 @@
       ].join("");
       const links = out ? `
         <span class="links">
-          <a href="https://github.com/${REPO}/releases/tag/v${esc(rel.version)}">Release page</a>
+          ${gh || !tags
+            ? `<a href="https://github.com/${REPO}/releases/tag/v${esc(rel.version)}">Release page</a>`
+            : `<a href="https://github.com/${REPO}/tree/v${esc(rel.version)}">Source</a>`}
           ${gh && gh.assets && gh.assets[0] ? `<a href="${esc(gh.assets[0].browser_download_url)}">⬇ APK</a>` : ""}
         </span>` : "";
       const groups = rel.groups.filter(g => g.items.length).map(g => `
