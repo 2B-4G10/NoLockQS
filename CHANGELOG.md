@@ -6,7 +6,7 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
-## v2.19
+## v2.19 · 2026-12-21
 
 > NoLockQS now catches the boots where System UI started without it.
 
