@@ -5,6 +5,8 @@
 # ask the GitHub API through shields.io often fail to load, most visibly in the GitHub mobile app.
 # The number is rounded like shields.io does (987, 1.7k, 12k, 1.2M), so a commit only happens
 # every hundred downloads or so, not on every download.
+# Old releases get deleted to keep the lists short; their downloads are kept in BASELINE, a file
+# holding one whole number that is added to the total. Add a deleted release's downloads to it.
 #
 # Expects: a checkout of main with the commit author set, gh with a token that can read releases.
 set -euo pipefail
@@ -13,6 +15,7 @@ REPOS=("$GITHUB_REPOSITORY" "Xposed-Modules-Repo/io.github.i2b4g10.nolockqs")
 README=README.md
 # The Arabic and Chinese READMEs show the same badge.
 READMES=("$README" README.ar.md README.zh-CN.md)
+BASELINE=.github/downloads-baseline
 BADGE_RE='https://img\.shields\.io/badge/downloads-[^-]*-'
 
 total=0
@@ -28,6 +31,16 @@ for repo in "${REPOS[@]}"; do
   echo "$repo: $count downloads"
   total=$((total + count))
 done
+baseline=0
+if [ -f "$BASELINE" ]; then
+  baseline=$(tr -d '[:space:]' < "$BASELINE")
+  if ! [[ "$baseline" =~ ^[0-9]+$ ]]; then
+    echo "::error file=$BASELINE::$BASELINE must hold one whole number, the downloads of deleted releases."
+    exit 1
+  fi
+fi
+echo "Deleted releases: $baseline downloads"
+total=$((total + baseline))
 echo "Total: $total downloads"
 
 # shields.io's metric format: one decimal below ten of a unit, none above, no trailing .0.
