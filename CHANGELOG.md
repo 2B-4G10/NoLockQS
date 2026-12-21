@@ -6,6 +6,14 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v2.19
+
+> NoLockQS now catches the boots where System UI started without it.
+
+### 🐞 Fixes
+
+- **🔁 Protected after every boot.** On some cold boots, Vector starts System UI a moment before it can load modules, so System UI ran without NoLockQS and Quick Settings opened on the lock screen until System UI restarted. NoLockQS now checks System UI shortly after every boot and, if it started without the module, restarts it once on its own, which brings the protection back. If a restart doesn't help (for example when System UI isn't in NoLockQS's scope), it stops trying after two boots and says so in **Diagnostics**.
+
 ## v2.18 · 2026-12-21
 
 > A maintenance release that keeps NoLockQS on the newest toolchain and libraries.
