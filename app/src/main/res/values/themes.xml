@@ -55,6 +55,19 @@
         <item name="cardElevation">0dp</item>
     </style>
 
+    <!-- A section title above a group of cards: small, spaced capitals in the accent color. -->
+    <style name="Widget.NoLockQS.SectionHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
     <!-- Round crop for the developer logo in the About card. -->
     <style name="ShapeAppearance.NoLockQS.Circle" parent="">
         <item name="cornerFamily">rounded</item>
