@@ -6,6 +6,14 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v2.18 · 2026-12-21
+
+> A maintenance release that keeps NoLockQS on the newest toolchain and libraries.
+
+### 🧹 Under the hood
+
+- **AndroidX Core** 1.19.1 → 1.20.0
+
 ## v2.17 · 2026-12-19
 
 > NoLockQS can no longer trap a phone in a restart loop.
