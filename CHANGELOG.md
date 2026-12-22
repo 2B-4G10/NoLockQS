@@ -6,6 +6,14 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v2.20
+
+> A cleaner, shorter main screen.
+
+### 🔄 Changes
+
+- **🪄 New look.** The main screen is shorter and easier to scan: a compact header, shorter text, theme and diagnostics together under **Settings**, and support and the developer in one card. The history shows the newest 4 entries, with **Show all** for the rest.
+
 ## v2.19 · 2026-12-21
 
 > NoLockQS now catches the boots where System UI started without it.

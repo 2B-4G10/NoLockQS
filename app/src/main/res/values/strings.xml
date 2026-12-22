@@ -2,8 +2,7 @@
     <string name="app_name" translatable="false">NoLockQS</string>
     <!-- Shown under the name in Vector's module list. -->
     <string name="module_description">Blocks Quick Settings and the power menu on the lock screen</string>
-    <string name="tagline">Keeps Quick Settings and the power menu locked.</string>
-    <string name="version_format">Version %1$s</string>
+    <string name="version_format" translatable="false">v%1$s</string>
 
     <string name="status_active_title">Module active</string>
     <string name="status_active_body">Quick Settings and the power menu are blocked whenever your phone is locked.</string>
@@ -21,21 +20,20 @@
     <string name="scope_request_sent">Confirm the request in Vector\'s notification.</string>
     <string name="scope_request_failed">Vector didn\'t add it. Add it in Vector\'s module settings instead.</string>
 
-    <string name="protection_header">While your phone is locked</string>
-    <string name="protection_hint">Tap a box to turn it on or off.</string>
+    <string name="protection_header">While locked</string>
     <string name="feature_state_on">On</string>
     <string name="feature_state_off">Off</string>
     <string name="switches_unavailable">Enable NoLockQS in Vector to change this, then reopen the app.</string>
     <string name="feature_qs_title">Quick Settings</string>
-    <string name="feature_qs_body">The tiles are hidden and can\'t be pulled down or opened by apps, so toggles like Wi-Fi, Bluetooth and airplane mode stay out of reach. Notifications still open and expand.</string>
+    <string name="feature_qs_body">Tiles stay hidden, even from apps. Notifications still work.</string>
     <string name="feature_power_title">Power menu</string>
-    <string name="feature_power_body">Holding the power button can\'t open it. Needs System Framework in Vector\'s scope.</string>
+    <string name="feature_power_body">Can\'t turn off or restart from the lock screen.</string>
 
     <string name="attempts_header">Blocked attempts</string>
     <string name="alerts_title">Alert me</string>
-    <string name="alerts_body">Get a notification after each blocked attempt or failed unlock. It makes no sound and never shows on the lock screen, so you see it once you unlock.</string>
+    <string name="alerts_body">A silent alert after each blocked attempt, shown once you unlock.</string>
     <string name="alerts_body_no_permission">Alerts are on, but NoLockQS isn\'t allowed to send notifications. Allow them in Android\'s settings for NoLockQS.</string>
-    <string name="attempts_empty">No blocked attempts yet. Each time the power menu or a request to open Quick Settings is refused, or someone fails to unlock your phone with a wrong PIN, pattern, password, fingerprint or face, it shows up here.</string>
+    <string name="attempts_empty">Nothing yet. Blocked attempts and failed unlocks show up here.</string>
     <plurals name="attempts_summary">
         <item quantity="one">%1$d blocked attempt:</item>
         <item quantity="other">%1$d blocked attempts:</item>
@@ -68,16 +66,13 @@
         <item quantity="other">%1$d blocked attempts since you last checked, the latest at %2$s.</item>
     </plurals>
 
-    <string name="theme_header">Appearance</string>
-    <string name="theme_title">Theme</string>
-    <string name="theme_system">Same as device</string>
+    <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
-    <string name="diagnostics_header">Troubleshooting</string>
     <string name="diagnostics_title">Diagnostics report</string>
-    <string name="diagnostics_body">Lists your device, which protections are hooked and, with root, NoLockQS\'s own log. Nothing personal is included. Share it when you report a problem.</string>
-    <string name="diagnostics_button">Create report</string>
+    <string name="diagnostics_body">Share it when you report a problem. Nothing personal is included.</string>
+    <string name="diagnostics_button">Create</string>
     <string name="diagnostics_working">Creating…</string>
     <string name="diagnostics_share">Share</string>
     <string name="diagnostics_copy">Copy</string>
@@ -85,22 +80,19 @@
     <string name="diagnostics_copied">Report copied.</string>
     <string name="diagnostics_subject">NoLockQS diagnostics report</string>
 
-    <string name="about_header">About</string>
     <string name="developer_title">Developed by Faisal AlDossary</string>
     <string name="developer_link_description">Open the developer\'s GitHub page</string>
     <string name="developer_link" translatable="false">github.com/2B-4G10</string>
     <string name="developer_url" translatable="false">https://github.com/2B-4G10</string>
 
     <string name="support_title">Support NoLockQS</string>
-    <string name="support_body">If NoLockQS keeps your phone safer, you can support its development on Patreon or Ko-fi.</string>
+    <string name="support_body">Free and ad-free. Like it? You can chip in.</string>
     <string name="support_button">Support me on Patreon</string>
     <string name="kofi_button">Support me on Ko-fi</string>
     <string name="kofi_url" translatable="false">https://ko-fi.com/Q8G429G7HX</string>
     <string name="patreon_url" translatable="false">https://www.patreon.com/c/Dossary</string>
     <string name="no_browser">No browser found to open the link.</string>
 
-    <string name="compatibility_info">Works on rooted phones with Android 15 or newer: Pixels, and ROMs with near-stock (AOSP) System UI.</string>
-    <string name="privacy_info">No data collected. Everything, the attempt history too, stays on your device.</string>
     <string name="made_in">Made in Saudi 🇸🇦</string>
     <!-- Crash reports -->
     <string name="crash_channel_name">Errors</string>
@@ -126,4 +118,8 @@
     <string name="process_system_ui">System UI</string>
     <string name="process_system_server">System Framework</string>
     <string name="process_app">NoLockQS app</string>
+    <string name="settings_header">Settings</string>
+    <string name="attempts_show_all">Show all (%1$d)</string>
+    <string name="attempts_show_less">Show less</string>
+    <string name="footer_info">Rooted Android 15+ · No internet, no tracking</string>
 </resources>

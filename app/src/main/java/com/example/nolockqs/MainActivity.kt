@@ -46,8 +46,12 @@ class MainActivity : AppCompatActivity() {
         /** System Framework (system_server), as Vector lists it in the scope. */
         private const val SYSTEM_FRAMEWORK = "system"
 
-        /** How many of the newest blocked attempts the screen lists. */
+        /** How many of the newest blocked attempts the screen lists, and how many until "Show all" is tapped. */
         private const val ATTEMPTS_SHOWN = 20
+        private const val ATTEMPTS_COLLAPSED = 4
+
+        /** Keeps the history expanded across a theme change or rotation. */
+        private const val STATE_SHOW_ALL = "show_all_attempts"
 
         /** Set once the notification permission was asked for, so the app asks only once by itself. */
         private const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
@@ -66,6 +70,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var features: List<Feature>
 
     private val app get() = application as NoLockApplication
+
+    /** Whether the history lists up to [ATTEMPTS_SHOWN] entries instead of [ATTEMPTS_COLLAPSED]. */
+    private var showAllAttempts = false
 
     /** The last known state of the switches, shown until the framework connects. */
     private val savedSwitches by lazy { getSharedPreferences("feature_switches", MODE_PRIVATE) }
@@ -132,6 +139,11 @@ class MainActivity : AppCompatActivity() {
         setUpTheme()
 
         binding.alertsRow.setOnClickListener { toggleAlerts() }
+        showAllAttempts = savedInstanceState?.getBoolean(STATE_SHOW_ALL) ?: false
+        binding.showAll.setOnClickListener {
+            showAllAttempts = !showAllAttempts
+            renderAttempts()
+        }
         binding.clearHistory.setOnClickListener { confirmClearHistory() }
         binding.diagnosticsButton.setOnClickListener { createDiagnosticsReport() }
         binding.crashReportButton.setOnClickListener { showCrashes() }
@@ -142,6 +154,11 @@ class MainActivity : AppCompatActivity() {
             askForNotifications()
         }
         if (savedInstanceState == null) handleIntent(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SHOW_ALL, showAllAttempts)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -163,7 +180,7 @@ class MainActivity : AppCompatActivity() {
             AppTheme.LIGHT to binding.themeLight,
             AppTheme.DARK to binding.themeDark,
         )
-        // Material buttons keep to one line, which cuts "Same as device" short: let labels wrap.
+        // Material buttons keep to one line, which can cut a long translation short: let labels wrap.
         buttons.values.forEach { button ->
             button.isSingleLine = false
             button.maxLines = 2
@@ -388,11 +405,11 @@ class MainActivity : AppCompatActivity() {
         val attempts = attemptLog.attempts()
         binding.attemptsSummary.text = when {
             attempts.isEmpty() -> getString(R.string.attempts_empty)
-            attempts.size > ATTEMPTS_SHOWN -> resources.getQuantityString(R.plurals.attempts_summary_latest, attempts.size, ATTEMPTS_SHOWN, attempts.size)
+            showAllAttempts && attempts.size > ATTEMPTS_SHOWN -> resources.getQuantityString(R.plurals.attempts_summary_latest, attempts.size, ATTEMPTS_SHOWN, attempts.size)
             else -> resources.getQuantityString(R.plurals.attempts_summary, attempts.size, attempts.size)
         }
         binding.attemptsList.removeAllViews()
-        attempts.take(ATTEMPTS_SHOWN).forEach { attempt ->
+        attempts.take(if (showAllAttempts) ATTEMPTS_SHOWN else ATTEMPTS_COLLAPSED).forEach { attempt ->
             val row = ItemAttemptBinding.inflate(layoutInflater, binding.attemptsList, false)
             val (bubble, tint) = ReportReceiver.kindColors(attempt.kind)
             row.attemptIcon.setImageResource(ReportReceiver.kindIcon(attempt.kind))
@@ -405,7 +422,13 @@ class MainActivity : AppCompatActivity() {
             )
             binding.attemptsList.addView(row.root)
         }
-        binding.clearHistory.visibility = if (attempts.isEmpty()) View.GONE else View.VISIBLE
+        binding.attemptsActions.visibility = if (attempts.isEmpty()) View.GONE else View.VISIBLE
+        binding.showAll.visibility = if (attempts.size > ATTEMPTS_COLLAPSED) View.VISIBLE else View.GONE
+        binding.showAll.text = if (showAllAttempts) {
+            getString(R.string.attempts_show_less)
+        } else {
+            getString(R.string.attempts_show_all, attempts.size)
+        }
     }
 
     private fun confirmClearHistory() {
