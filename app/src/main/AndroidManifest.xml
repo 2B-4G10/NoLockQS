@@ -47,6 +47,7 @@
                 <action android:name="io.github.i2B4G10.NoLockQS.action.BLOCKED" />
                 <action android:name="io.github.i2B4G10.NoLockQS.action.STATUS" />
                 <action android:name="io.github.i2B4G10.NoLockQS.action.CRASH" />
+                <action android:name="io.github.i2B4G10.NoLockQS.action.PHOTO" />
             </intent-filter>
         </receiver>
 

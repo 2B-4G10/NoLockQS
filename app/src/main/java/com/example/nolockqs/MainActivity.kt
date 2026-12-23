@@ -8,6 +8,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.SystemClock
@@ -30,6 +31,7 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.example.nolockqs.databinding.ActivityMainBinding
+import com.example.nolockqs.databinding.DialogPhotoBinding
 import com.example.nolockqs.databinding.ItemAttemptBinding
 import com.example.nolockqs.databinding.ItemFeatureBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -139,6 +141,7 @@ class MainActivity : AppCompatActivity() {
         setUpTheme()
 
         binding.alertsRow.setOnClickListener { toggleAlerts() }
+        binding.intruderRow.setOnClickListener { toggle(FeatureSettings.INTRUDER_PHOTO) }
         showAllAttempts = savedInstanceState?.getBoolean(STATE_SHOW_ALL) ?: false
         binding.showAll.setOnClickListener {
             showAllAttempts = !showAllAttempts
@@ -241,7 +244,9 @@ class MainActivity : AppCompatActivity() {
     private fun onFeatureSettingsChanged() {
         app.featureSettings?.let { settings ->
             savedSwitches.edit {
-                features.forEach { putBoolean(it.key, settings.getBoolean(it.key, FeatureSettings.DEFAULT_ON)) }
+                (features.map(Feature::key) + FeatureSettings.INTRUDER_PHOTO).forEach {
+                    putBoolean(it, settings.getBoolean(it, FeatureSettings.defaultFor(it)))
+                }
             }
         }
         render()
@@ -260,12 +265,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun isOn(key: String): Boolean =
-        app.featureSettings?.getBoolean(key, FeatureSettings.DEFAULT_ON)
-            ?: savedSwitches.getBoolean(key, FeatureSettings.DEFAULT_ON)
+        app.featureSettings?.getBoolean(key, FeatureSettings.defaultFor(key))
+            ?: savedSwitches.getBoolean(key, FeatureSettings.defaultFor(key))
 
     private fun render() {
         features.forEach(::renderFeature)
+        renderIntruderRow()
         updateModuleStatus()
+    }
+
+    /** The intruder photo switch; dimmed like the protections while the framework isn't connected. */
+    private fun renderIntruderRow() {
+        val on = isOn(FeatureSettings.INTRUDER_PHOTO)
+        binding.intruderSwitch.isChecked = on
+        binding.intruderRow.alpha = if (app.featureSettings != null) 1f else 0.6f
+        ViewCompat.setStateDescription(binding.intruderRow, getString(if (on) R.string.feature_state_on else R.string.feature_state_off))
+        ViewCompat.setAccessibilityDelegate(binding.intruderRow, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Switch::class.java.name
+                info.isCheckable = true
+                info.checked = if (isOn(FeatureSettings.INTRUDER_PHOTO)) {
+                    AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
+                } else {
+                    AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
+                }
+            }
+        })
     }
 
     /** Green when on, grey when off; dimmed while the framework isn't connected to save changes. */
@@ -420,6 +446,11 @@ class MainActivity : AppCompatActivity() {
                 this, attempt.time,
                 DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
             )
+            attempt.photo?.let { name -> thumbnail(name)?.let { it to name } }?.let { (thumbnail, name) ->
+                row.attemptPhoto.setImageBitmap(thumbnail)
+                row.attemptPhoto.visibility = View.VISIBLE
+                row.attemptPhoto.setOnClickListener { showPhoto(attempt, name) }
+            }
             binding.attemptsList.addView(row.root)
         }
         binding.attemptsActions.visibility = if (attempts.isEmpty()) View.GONE else View.VISIBLE
@@ -431,11 +462,61 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** The intruder photos of the history, see [IntruderPhotos]. */
+    private val intruderPhotos by lazy { IntruderPhotos(this) }
+
+    /** The history's photo thumbnails are decoded at about this size, in pixels. */
+    private val thumbnailSize by lazy { (96 * resources.displayMetrics.density).toInt() }
+
+    /** Decoded thumbnails by file name, so redrawing the history doesn't decode every photo again. */
+    private val thumbnails = HashMap<String, Bitmap>()
+
+    private fun thumbnail(name: String): Bitmap? =
+        thumbnails[name] ?: intruderPhotos.load(name, thumbnailSize)?.also { thumbnails[name] = it }
+
+    /** Shows an attempt's photo with its file name, which carries the time, to save or delete. */
+    private fun showPhoto(attempt: AttemptLog.Attempt, name: String) {
+        val photo = intruderPhotos.load(name, resources.displayMetrics.widthPixels) ?: return renderAttempts()
+        val view = DialogPhotoBinding.inflate(layoutInflater)
+        view.photo.setImageBitmap(photo)
+        view.photo.contentDescription = getString(R.string.intruder_title)
+        view.photoName.text = name
+        MaterialAlertDialogBuilder(this)
+            .setTitle(ReportReceiver.kindLabel(this, attempt.kind))
+            .setView(view.root)
+            .setNegativeButton(R.string.intruder_delete) { _, _ -> confirmDeletePhoto(attempt) }
+            .setNeutralButton(R.string.intruder_save) { _, _ ->
+                val saved = intruderPhotos.saveToGallery(name)
+                Toast.makeText(this, if (saved) R.string.intruder_saved else R.string.intruder_save_failed, Toast.LENGTH_SHORT).show()
+            }
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+            .getButton(DialogInterface.BUTTON_NEGATIVE)
+            ?.setTextColor(getColor(R.color.p_error))
+    }
+
+    private fun confirmDeletePhoto(attempt: AttemptLog.Attempt) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.intruder_delete_title)
+            .setMessage(R.string.intruder_delete_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.intruder_delete) { _, _ ->
+                attemptLog.deletePhoto(attempt)
+                renderAttempts()
+            }
+            .show()
+            .getButton(DialogInterface.BUTTON_POSITIVE)
+            ?.setTextColor(getColor(R.color.p_error))
+    }
+
     private fun confirmClearHistory() {
-        val count = attemptLog.attempts().size
+        val attempts = attemptLog.attempts()
+        val count = attempts.size
+        val message = resources.getQuantityString(R.plurals.attempts_clear_message, count, count) +
+            if (attempts.any { it.photo != null }) " " + getString(R.string.attempts_clear_photos) else ""
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.attempts_clear_title)
-            .setMessage(resources.getQuantityString(R.plurals.attempts_clear_message, count, count))
+            .setMessage(message)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.attempts_clear) { _, _ ->
                 attemptLog.clear()

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One row of the blocked-attempts history: an icon for what was tried, then what and when. Screen readers read the row as one. -->
+<!-- One row of the blocked-attempts history: an icon for what was tried, then what and when, and its intruder photo if there is one. Screen readers read the row as one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -41,4 +42,17 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="Nov 27, 3:12 AM" />
     </LinearLayout>
+
+    <!-- The attempt's intruder photo, when one was taken: tap to view, save or delete it. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/attempt_photo"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:contentDescription="@string/intruder_view"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.NoLockQS.Photo"
+        tools:visibility="visible" />
 </LinearLayout>

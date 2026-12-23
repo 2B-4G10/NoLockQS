@@ -14,8 +14,9 @@ import java.util.Date
 
 /**
  * Receives the hooks' reports (see [Reports]): records each blocked attempt, posts an alert for
- * it when alerts are on, keeps each process's last hook status for the diagnostics report, and
- * keeps NoLockQS's own errors ([CrashLog]) so the user can report them.
+ * it when alerts are on, files the intruder photo of a failed unlock with its attempt, keeps
+ * each process's last hook status for the diagnostics report, and keeps NoLockQS's own errors
+ * ([CrashLog]) so the user can report them.
  * It runs before the first unlock too, so nothing it touches may need the unlocked user storage.
  */
 class ReportReceiver : BroadcastReceiver() {
@@ -101,6 +102,11 @@ class ReportReceiver : BroadcastReceiver() {
                 val kind = intent.getStringExtra(Reports.EXTRA_KIND) ?: return
                 val unseen = log.add(AttemptLog.Attempt(time, kind))
                 if (log.alertsEnabled) postAlert(context, kind, time, unseen)
+            }
+            Reports.ACTION_PHOTO -> {
+                val kind = intent.getStringExtra(Reports.EXTRA_KIND) ?: return
+                val photo = intent.getByteArrayExtra(Reports.EXTRA_PHOTO)?.takeIf { it.size in 1..Reports.MAX_PHOTO_BYTES } ?: return
+                runCatching { log.attachPhoto(time, kind, IntruderPhotos(context).save(time, photo)) }
             }
             Reports.ACTION_STATUS -> {
                 val process = intent.getStringExtra(Reports.EXTRA_PROCESS) ?: return

@@ -29,6 +29,16 @@
     <string name="attempts_header">المحاولات المحظورة</string>
     <string name="alerts_title">نبّهني</string>
     <string name="alerts_body">تنبيه صامت بعد كل محاولة محظورة، يظهر بعد فتح هاتفك.</string>
+    <string name="intruder_title">صورة المتسلل</string>
+    <string name="intruder_body">بعد رمز PIN أو نمط أو كلمة مرور أو بصمة أو وجه غير صحيح، تلتقط الكاميرا الأمامية صورة بصمت وتضيفها إلى السجل. تبقى الصورة على هذا الهاتف. يُظهر Android نقطة الكاميرا للحظة.</string>
+    <string name="intruder_view">عرض صورة المتسلل</string>
+    <string name="intruder_save">حفظ في المعرض</string>
+    <string name="intruder_saved">حُفظت في Pictures/NoLockQS.</string>
+    <string name="intruder_save_failed">تعذّر حفظ الصورة.</string>
+    <string name="intruder_delete">حذف الصورة</string>
+    <string name="intruder_delete_title">حذف هذه الصورة؟</string>
+    <string name="intruder_delete_message">يبقى الإدخال في السجل. لا يمكن التراجع عن ذلك.</string>
+    <string name="attempts_clear_photos">ستُحذف صور المتسللين أيضًا.</string>
     <string name="alerts_body_no_permission">التنبيهات مفعّلة، لكن NoLockQS غير مسموح له بإرسال الإشعارات. اسمح بها من إعدادات أندرويد الخاصة بـ NoLockQS.</string>
     <string name="attempts_empty">لا شيء بعد. تظهر هنا المحاولات المحظورة ومحاولات الفتح الفاشلة.</string>
     <plurals name="attempts_summary">

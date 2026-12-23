@@ -18,7 +18,19 @@ object Reports {
      */
     const val ACTION_CRASH = "io.github.i2B4G10.NoLockQS.action.CRASH"
 
-    /** [ACTION_BLOCKED]: one of the KIND_ values. */
+    /**
+     * The intruder photo taken after the failed unlock reported as [ACTION_BLOCKED] with the same
+     * [EXTRA_TIME] and [EXTRA_KIND]. The photo stays on the phone.
+     */
+    const val ACTION_PHOTO = "io.github.i2B4G10.NoLockQS.action.PHOTO"
+
+    /** [ACTION_PHOTO]: the JPEG, at most [MAX_PHOTO_BYTES]. */
+    const val EXTRA_PHOTO = "photo"
+
+    /** Keeps a photo well under the broadcast size limit. */
+    const val MAX_PHOTO_BYTES = 600_000
+
+    /** [ACTION_BLOCKED] and [ACTION_PHOTO]: one of the KIND_ values. */
     const val EXTRA_KIND = "kind"
 
     /** Both: when it happened, in milliseconds since the epoch. */
