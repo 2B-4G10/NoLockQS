@@ -29,6 +29,16 @@
     <string name="attempts_header">已拦截的尝试</string>
     <string name="alerts_title">提醒我</string>
     <string name="alerts_body">每次拦截后发出静默提醒，解锁后才会看到。</string>
+    <string name="intruder_title">入侵者照片</string>
+    <string name="intruder_body">输错 PIN 码、图案、密码或指纹、人脸识别失败后，前置摄像头会静默拍一张照片并记入历史。照片只保存在本机。Android 会短暂显示摄像头指示点。</string>
+    <string name="intruder_view">查看入侵者照片</string>
+    <string name="intruder_save">保存到相册</string>
+    <string name="intruder_saved">已保存到 Pictures/NoLockQS。</string>
+    <string name="intruder_save_failed">无法保存照片。</string>
+    <string name="intruder_delete">删除照片</string>
+    <string name="intruder_delete_title">删除这张照片？</string>
+    <string name="intruder_delete_message">历史记录会保留。此操作无法撤销。</string>
+    <string name="attempts_clear_photos">入侵者照片也会一并删除。</string>
     <string name="alerts_body_no_permission">提醒已开启，但 NoLockQS 没有发送通知的权限。请在 Android 设置中为 NoLockQS 允许通知。</string>
     <string name="attempts_empty">暂无记录。被拦截的操作和解锁失败会显示在这里。</string>
     <plurals name="attempts_summary">

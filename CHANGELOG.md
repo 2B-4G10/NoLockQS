@@ -6,6 +6,14 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v2.21
+
+> See who tried to get into your phone.
+
+### ✨ Highlights
+
+- **📸 Intruder photo.** Turn on **Intruder photo** under **Blocked attempts**, and after every wrong PIN, pattern or password, or a fingerprint or face that isn't recognized on the lock screen, the front camera silently takes a photo: no shutter sound, no flash, nothing on the screen (Android still shows its camera dot for a moment). The photo is named with the date and time, such as `intruder_2026-12-23_09-51-07.jpg`, and shows next to its entry in the history. Tap it to view it, save it to your gallery (Pictures/NoLockQS) or delete it; **Clear history** deletes all photos too. Photos stay on your phone, and at most one is taken every 5 seconds. Off until you turn it on.
+
 ## v2.20
 
 > A cleaner, shorter main screen.

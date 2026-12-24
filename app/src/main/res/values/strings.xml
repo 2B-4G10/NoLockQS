@@ -32,6 +32,16 @@
     <string name="attempts_header">Blocked attempts</string>
     <string name="alerts_title">Alert me</string>
     <string name="alerts_body">A silent alert after each blocked attempt, shown once you unlock.</string>
+    <string name="intruder_title">Intruder photo</string>
+    <string name="intruder_body">After a wrong PIN, pattern, password, fingerprint or face, the front camera silently takes a photo for the history. It stays on this phone. Android shows its camera dot for a moment.</string>
+    <string name="intruder_view">View intruder photo</string>
+    <string name="intruder_save">Save to gallery</string>
+    <string name="intruder_saved">Saved to Pictures/NoLockQS.</string>
+    <string name="intruder_save_failed">Couldn\'t save the photo.</string>
+    <string name="intruder_delete">Delete photo</string>
+    <string name="intruder_delete_title">Delete this photo?</string>
+    <string name="intruder_delete_message">The history entry stays. This can\'t be undone.</string>
+    <string name="attempts_clear_photos">Intruder photos are deleted too.</string>
     <string name="alerts_body_no_permission">Alerts are on, but NoLockQS isn\'t allowed to send notifications. Allow them in Android\'s settings for NoLockQS.</string>
     <string name="attempts_empty">Nothing yet. Blocked attempts and failed unlocks show up here.</string>
     <plurals name="attempts_summary">

@@ -116,6 +116,15 @@ class NoLockXposedModule : XposedModule() {
         /** Failed unlocks are each worth a line, but one touch can fail a fingerprint twice. */
         const val FAILED_UNLOCK_DEBOUNCE_MS = 1000L
 
+        /** At most one intruder photo per this long, so a burst of tries doesn't keep the camera on. */
+        const val INTRUDER_PHOTO_INTERVAL_MS = 5000L
+
+        /** A failed face unlock still holds the front camera for a moment: the photo waits this long. */
+        const val INTRUDER_PHOTO_FACE_DELAY_MS = 800L
+
+        /** A photo that fails because the camera is busy is tried once more after this long. */
+        const val INTRUDER_PHOTO_RETRY_MS = 1500L
+
         /**
          * Failed unlocks on the lock screen. A wrong PIN, pattern or password reaches the framework
          * through `LockPatternUtils.reportFailedPasswordAttempt(userId)` in System UI. A fingerprint
@@ -683,7 +692,8 @@ class NoLockXposedModule : XposedModule() {
                     "FaceManager" in owner || chain.executable.name == "handleFaceAuthFailed" -> Reports.KIND_FAILED_FACE
                     else -> credentialKind(chain.thisObject, chain.args.firstOrNull() as? Int)
                 }
-                reportBlocked(kind, FAILED_UNLOCK_DEBOUNCE_MS)
+                val time = reportBlocked(kind, FAILED_UNLOCK_DEBOUNCE_MS) ?: return@runCatching
+                takeIntruderPhoto(kind, time)
             }
             return result
         }
@@ -893,16 +903,63 @@ class NoLockXposedModule : XposedModule() {
     // Reports to the app (see Reports)
     // ---------------------------------------------------------------------------------------
 
-    /** Tells the app a protection refused [kind] while locked; a burst of the same kind counts once. */
-    private fun reportBlocked(kind: String, debounceMs: Long = REPORT_DEBOUNCE_MS) {
+    /**
+     * Tells the app a protection refused [kind] while locked; a burst of the same kind counts once.
+     * Returns the reported time, or null when the report was part of a burst.
+     */
+    private fun reportBlocked(kind: String, debounceMs: Long = REPORT_DEBOUNCE_MS): Long? {
         val now = SystemClock.elapsedRealtime()
         val last = lastReported[kind]
-        if (last != null && now - last < debounceMs) return
+        if (last != null && now - last < debounceMs) return null
         lastReported[kind] = now
         val time = System.currentTimeMillis()
         reportHandler.post {
             send(systemContext(), Intent(Reports.ACTION_BLOCKED).putExtra(Reports.EXTRA_KIND, kind).putExtra(Reports.EXTRA_TIME, time))
         }
+        return time
+    }
+
+    /** Takes the front-camera photos, on a thread of their own; see [IntruderCamera]. */
+    private val cameraHandler: Handler by lazy { SafeHandler(HandlerThread("NoLockQS-camera").apply { start() }.looper) }
+
+    @Volatile
+    private var intruderCamera: IntruderCamera? = null
+
+    /** Uptime of the last intruder photo, for [INTRUDER_PHOTO_INTERVAL_MS]. */
+    @Volatile
+    private var lastIntruderPhoto = 0L
+
+    /**
+     * Takes a silent front-camera photo of whoever just failed to unlock, if the user turned the
+     * intruder photo on, and sends it to the app with the failed unlock's [kind] and [time].
+     */
+    private fun takeIntruderPhoto(kind: String, time: Long) {
+        if (!isFeatureEnabled(FeatureSettings.INTRUDER_PHOTO)) return
+        val now = SystemClock.elapsedRealtime()
+        if (lastIntruderPhoto != 0L && now - lastIntruderPhoto < INTRUDER_PHOTO_INTERVAL_MS) return
+        lastIntruderPhoto = now
+        val context = guardContext ?: systemContext() ?: return
+        val camera = intruderCamera ?: IntruderCamera(context, cameraHandler) { message, error ->
+            log(Log.WARN, TAG, "Intruder photo: $message", error)
+        }.also { intruderCamera = it }
+        val delay = if (kind == Reports.KIND_FAILED_FACE) INTRUDER_PHOTO_FACE_DELAY_MS else 0L
+        fun shoot(retry: Boolean) {
+            camera.capture { photo ->
+                when {
+                    photo != null -> reportHandler.post {
+                        send(
+                            context,
+                            Intent(Reports.ACTION_PHOTO)
+                                .putExtra(Reports.EXTRA_KIND, kind)
+                                .putExtra(Reports.EXTRA_TIME, time)
+                                .putExtra(Reports.EXTRA_PHOTO, photo),
+                        )
+                    }
+                    retry -> cameraHandler.postDelayed({ shoot(retry = false) }, INTRUDER_PHOTO_RETRY_MS)
+                }
+            }
+        }
+        cameraHandler.postDelayed({ shoot(retry = true) }, delay)
     }
 
     /** Tells the app which layers this process installed. */
@@ -1243,11 +1300,12 @@ class NoLockXposedModule : XposedModule() {
 
     /**
      * Whether a protection is on: the master property must allow it, and so must its switch in
-     * the app. Anything that can't be read counts as on.
+     * the app. Anything that can't be read counts as the switch's default: on for the
+     * protections, off for the intruder photo.
      */
     private fun isFeatureEnabled(key: String): Boolean =
         isProtectionEnabled() &&
-            (runCatching { featureSettings()?.getBoolean(key, FeatureSettings.DEFAULT_ON) }.getOrNull() ?: FeatureSettings.DEFAULT_ON)
+            (runCatching { featureSettings()?.getBoolean(key, FeatureSettings.defaultFor(key)) }.getOrNull() ?: FeatureSettings.defaultFor(key))
 
     /** The feature switches, fetched from the framework once it can provide them. */
     private fun featureSettings(): SharedPreferences? = featureSettings ?: try {
