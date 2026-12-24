@@ -8,14 +8,12 @@
 
 <img src=".github/assets/banner.png" width="100%" alt="NoLockQS">
 
-# NoLockQS
-
 ### الهاتف المقفل يجب أن يبقى مقفلًا.
 
 يخفي الإعدادات السريعة وقائمة التشغيل على شاشة القفل، ويخبرك حين يحاول أحدهم الوصول إليها.
 
 [![نزّل APK](https://img.shields.io/badge/Download_APK-DD0E1C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
-[![ما الجديد](https://img.shields.io/badge/What's_new-6650A4?style=for-the-badge&logo=githubpages&logoColor=white)](https://2b-4g10.github.io/NoLockQS/)
+[![ما الجديد](https://img.shields.io/badge/What's_new-6650A4?style=for-the-badge)](https://2b-4g10.github.io/NoLockQS/)
 
 [![أحدث إصدار](https://img.shields.io/badge/release-v3.1-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
 [![التنزيلات](https://img.shields.io/badge/downloads-2.7k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
@@ -27,8 +25,7 @@
 
 <br>
 
-> [!CAUTION]
-> **يخطف اللصوص الهاتف المقفل ويتجهون مباشرة إلى لوحة السحب:** وضع الطيران، ثم إطفاء الهاتف، ثم يختفون. يغلق NoLockQS هذه الأبواب ما دام الهاتف مقفلًا، ويترك كل ما عداها على حاله.
+> ⚠️ **يخطف اللصوص الهاتف المقفل ويتجهون مباشرة إلى لوحة السحب:** وضع الطيران، ثم إطفاء الهاتف، ثم يختفون. يغلق NoLockQS هذه الأبواب ما دام الهاتف مقفلًا، ويترك كل ما عداها على حاله.
 
 ## 🔐 قبل وبعد
 
@@ -128,16 +125,14 @@
 
 ## 🚀 ابدأ
 
-> [!NOTE]
-> **تحتاج إلى** هاتف مروّت بنظام **Android 15 أو أحدث** (هاتف Pixel، أو روم بواجهة نظام قريبة من الأصلية) و**Vector 2.2 أو أحدث**.
+> 📝 **تحتاج إلى** هاتف مروّت بنظام **Android 15 أو أحدث** (هاتف Pixel، أو روم بواجهة نظام قريبة من الأصلية) و**Vector 2.2 أو أحدث**.
 
 1. 📦 ثبّت ملف APK من [أحدث إصدار](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest).
 2. 🧩 في Vector، فعّل **NoLockQS** مع النطاق **واجهة النظام** و**إطار النظام**.
 3. 🔄 أعد التشغيل. سيعرض التطبيق **الوحدة مفعّلة**.
 4. 🔔 اسمح بالإشعارات لتصلك التنبيهات.
 
-> [!IMPORTANT]
-> **Android 17** يحتاج إلى Magisk 31.0 أو أحدث وإصدار canary من Vector (‏3112 أو أحدث).
+> ❗ **Android 17** يحتاج إلى Magisk 31.0 أو أحدث وإصدار canary من Vector (‏3112 أو أحدث).
 
 <details>
 <summary>🧩 <b>رومات أخرى</b></summary>

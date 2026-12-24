@@ -6,14 +6,12 @@
 
 <img src=".github/assets/banner.png" width="100%" alt="NoLockQS">
 
-# NoLockQS
-
 ### 锁定的手机就该保持锁定。
 
 在锁屏上隐藏快捷设置和电源菜单，并在有人尝试时告诉你。
 
 [![下载 APK](https://img.shields.io/badge/Download_APK-DD0E1C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
-[![更新内容](https://img.shields.io/badge/What's_new-6650A4?style=for-the-badge&logo=githubpages&logoColor=white)](https://2b-4g10.github.io/NoLockQS/)
+[![更新内容](https://img.shields.io/badge/What's_new-6650A4?style=for-the-badge)](https://2b-4g10.github.io/NoLockQS/)
 
 [![最新版本](https://img.shields.io/badge/release-v3.1-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
 [![下载量](https://img.shields.io/badge/downloads-2.7k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
