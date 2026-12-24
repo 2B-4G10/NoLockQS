@@ -485,11 +485,11 @@ class MainActivity : AppCompatActivity() {
             .setTitle(ReportReceiver.kindLabel(this, attempt.kind))
             .setView(view.root)
             .setNegativeButton(R.string.intruder_delete) { _, _ -> confirmDeletePhoto(attempt) }
-            .setNeutralButton(R.string.intruder_save) { _, _ ->
+            // Two buttons fit side by side; back or a tap outside closes the photo.
+            .setPositiveButton(R.string.intruder_save) { _, _ ->
                 val saved = intruderPhotos.saveToGallery(name)
                 Toast.makeText(this, if (saved) R.string.intruder_saved else R.string.intruder_save_failed, Toast.LENGTH_SHORT).show()
             }
-            .setPositiveButton(android.R.string.ok, null)
             .show()
             .getButton(DialogInterface.BUTTON_NEGATIVE)
             ?.setTextColor(getColor(R.color.p_error))
