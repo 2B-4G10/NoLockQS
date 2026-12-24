@@ -98,10 +98,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (app.startedBeforeUnlock) {
-            RestartActivity.restart(this)
-            return
-        }
+        // System UI started this process before the first unlock, when the theme couldn't be read
+        // yet. The phone is unlocked now that a screen opens: set it before anything is drawn.
+        if (app.startedBeforeUnlock) AppTheme.apply(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

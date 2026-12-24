@@ -32,15 +32,15 @@ class NoLockApplication : Application(), XposedServiceHelper.OnServiceListener {
 
     /**
      * True when System UI started this process before the first unlock after a restart: the
-     * alerts receiver runs then too. Such a process can't read the theme and never gets the
-     * framework's service, so [MainActivity] restarts it once the screens are opened.
+     * alerts receiver runs then too. Such a process can't read the theme yet, so [MainActivity]
+     * sets it once a screen opens. It still gets the framework's service, through the
+     * direct-boot aware provider (see the manifest).
      */
     var startedBeforeUnlock = false
         private set
 
     override fun onCreate() {
         super.onCreate()
-        if (getProcessName().endsWith(RestartActivity.PROCESS_SUFFIX)) return
         recordCrashes()
         startedBeforeUnlock = !getSystemService(UserManager::class.java).isUserUnlocked
         // The theme's storage can't be read before the first unlock; Android keeps the app's
