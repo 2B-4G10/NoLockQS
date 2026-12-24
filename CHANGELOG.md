@@ -6,9 +6,9 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
-## v2.21
+## v3.0
 
-> See who tried to get into your phone.
+> A major release: see who tried to get into your phone.
 
 ### ✨ Highlights
 
