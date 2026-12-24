@@ -6,6 +6,14 @@ these groups: `### ✨ Highlights`, `### 🐞 Fixes`, `### 🔄 Changes`, `### �
 A release without a section gets notes made from its commits.
 The [What's new](https://2b-4g10.github.io/NoLockQS/) page shows this file, release by release.
 
+## v3.1
+
+> The app connects to Vector after every restart again.
+
+### 🐞 Fixes
+
+- **🔌 No more greyed-out switches after a restart.** When System UI woke NoLockQS before your first unlock, Vector couldn't hand the app its connection yet and then waited a minute before trying again, so the app's switches could stay greyed out with "Enable NoLockQS in Vector" even though the protections were running. The app now takes the connection even before the first unlock, and no longer restarts itself when you open it.
+
 ## v3.0
 
 > A major release: see who tried to get into your phone.

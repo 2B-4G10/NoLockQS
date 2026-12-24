@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The framework finds the module through src/main/resources/META-INF/xposed, and Vector lists it
      with its android:label and android:description. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Alerts for blocked attempts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -26,14 +27,16 @@
             </intent-filter>
         </activity>
 
-        <!-- Restarts the app's process when System UI started it before the first unlock. -->
-        <activity
-            android:name=".RestartActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:process=":restart"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- The framework hands the app its connection through this provider, as soon as the
+             app's process starts. System UI can start that process before the first unlock after
+             a restart (see ReportReceiver), and a provider that isn't direct-boot aware isn't
+             published then: the hand-over fails, and Vector waits a minute before it tries again,
+             so the switches stayed greyed out. The provider reads no storage, so it can run then. -->
+        <provider
+            android:name="io.github.libxposed.service.XposedProvider"
+            android:authorities="${applicationId}.XposedService"
+            android:directBootAware="true"
+            tools:node="merge" />
 
         <!-- Reports and crash reports from the hooks in System UI and System Framework (see
              Reports). Only senders holding STATUS_BAR_SERVICE, which no ordinary app can, reach
