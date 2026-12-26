@@ -146,7 +146,7 @@ def source_paths(class_name):
 def declares(text, method):
     """Whether a Java or Kotlin source declares the method (a call alone doesn't count)."""
     modifiers = r"(?:(?:public|protected|private|static|final|synchronized|abstract|native|default|override|suspend|internal|open|@\w+(?:\([^)]*\))?)\s+)*"
-    java = rf"(?!return\b|new\b|else\b|throw\b|case\b)[\w<>\[\]?,.]+(?:<[^>]*>)?\s+"
+    java = r"(?!return\b|new\b|else\b|throw\b|case\b)[\w<>\[\]?,.]+(?:<[^>]*>)?\s+"
     kotlin = r"fun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?"
     return re.search(rf"(?m)^[ \t]*{modifiers}(?:{kotlin}|{java}){re.escape(method)}\s*\(", text) is not None
 
