@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  # The shared check takes AI footers out of a pull request's description.
+  pull-requests: write
 
 jobs:
   check:
