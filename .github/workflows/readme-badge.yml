@@ -2,11 +2,8 @@ name: README badge
 
 # Android CI skips documentation-only changes, so this checks what it would have checked for them:
 # that README.md's release badge shows the version in module.prop. A pull request fails on a
-# mismatch; on main it only warns, like Android CI. Plain shell, no checkout: two files via the API.
+# mismatch, so main is not checked again. Plain shell, no checkout: two files via the API.
 on:
-  push:
-    branches: [ main ]
-    paths: [ 'README.md' ]
   pull_request:
     branches: [ main ]
     paths: [ 'README.md' ]
