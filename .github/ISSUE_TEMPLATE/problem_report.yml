@@ -23,7 +23,7 @@ body:
     id: rom
     attributes:
       label: Android OS / ROM
-      description: The phone's own system or a custom ROM, with its version.
+      description: Your phone, and its own system or custom ROM with the version.
       placeholder: "Pixel 9, stock"
     validations:
       required: true
@@ -41,6 +41,13 @@ body:
       placeholder: "Magisk 31.0"
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: "NoLockQS version"
+      placeholder: "3.1"
+    validations:
+      required: true
   - type: textarea
     id: logs
     attributes:
@@ -53,8 +60,8 @@ body:
   - type: upload
     id: screenshots
     attributes:
-      label: Screenshots
-      description: Optional. Screenshots, a screen recording or a log file. Hide anything private first.
+      label: Screenshots or log file
+      description: Optional. Screenshots, a screen recording, or long logs saved as a .txt file. Hide anything private first.
     validations:
       required: false
       accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.log,.txt,.zip"
@@ -62,11 +69,7 @@ body:
     id: problem
     attributes:
       label: What is the problem?
-      description: Name your phone and your NoLockQS version.
       placeholder: |
-        Phone:
-        NoLockQS version:
-
         What I did:
         What I expected:
         What happened instead:
