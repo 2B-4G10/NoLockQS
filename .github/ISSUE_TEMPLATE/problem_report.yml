@@ -1,0 +1,74 @@
+# For problems people describe themselves. Crashes have their own form, crash_report.yml, which the app
+# fills in. The READMEs and SECURITY.md link to this file by name.
+name: Problem report
+description: Something in NoLockQS does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please fill in the details about your phone first, then describe the problem at the end.
+        **Did NoLockQS crash?** Tap **Report on GitHub** on the app's crash card instead: it fills in everything for you.
+
+        **Found a security problem?** Don't post it here, because issues are public.
+        [Report it privately](https://github.com/2B-4G10/NoLockQS/security/advisories/new) instead.
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "17, build CP2A.261105.001"
+    validations:
+      required: true
+  - type: input
+    id: rom
+    attributes:
+      label: Android OS / ROM
+      description: The phone's own system or a custom ROM, with its version.
+      placeholder: "Pixel 9, stock"
+    validations:
+      required: true
+  - type: input
+    id: xposed_manager
+    attributes:
+      label: LSPosed / Xposed manager name and version
+      placeholder: "Vector 2.2"
+    validations:
+      required: true
+  - type: input
+    id: root_manager
+    attributes:
+      label: Root manager name and version
+      placeholder: "Magisk 31.0"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug logs
+      description: |
+        Optional, but highly beneficial: with logs, a problem is often found much faster.
+        In NoLockQS, tap **Diagnostics report → Create → Copy** and paste the report here.
+        Read them through before you submit, because issues are public.
+      render: text
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Screenshots, a screen recording or a log file. Hide anything private first.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.log,.txt,.zip"
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem?
+      description: Name your phone and your NoLockQS version.
+      placeholder: |
+        Phone:
+        NoLockQS version:
+
+        What I did:
+        What I expected:
+        What happened instead:
+    validations:
+      required: true
