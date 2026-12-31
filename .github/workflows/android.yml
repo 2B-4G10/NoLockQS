@@ -38,7 +38,7 @@ concurrency:
 jobs:
   build:
     name: Build and release
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # A normal run takes about 3 minutes; this only stops a hung build from using up the minutes.
     timeout-minutes: 30
     permissions:
@@ -200,7 +200,7 @@ jobs:
     name: Publish to the Xposed Modules Repository
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}

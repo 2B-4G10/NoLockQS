@@ -41,7 +41,7 @@ concurrency:
 jobs:
   check:
     name: Check for updates
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Each update is built once; a full run with several updates stays well under this.
     timeout-minutes: 60
     env:
